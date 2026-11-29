@@ -1,0 +1,63 @@
+version: "3"
+
+tasks:
+  setup:
+    desc: Install workspace dependencies (includes Electron binary ensure step)
+    cmds:
+      - bun install
+
+  registry-login:
+    desc: Refresh Artifact Registry credentials in ~/.npmrc
+    cmds:
+      - bun run registry-login
+
+  proto:gen:
+    desc: Regenerate Connect TypeScript from the workspace protos
+    cmds:
+      - buf generate
+
+  proto:check:
+    desc: Fail when generated proto code does not match the proto files
+    cmds:
+      - bash scripts/proto-check.sh
+
+  dev:
+    desc: Electron shell with Vite hot reload, plus the mock workspace API
+    cmds:
+      - bash scripts/dev.sh electron
+    interactive: true
+
+  dev:web:
+    desc: Browser shell with Vite hot reload, plus the mock workspace API
+    cmds:
+      - bash scripts/dev.sh web
+    interactive: true
+
+  nginx:sync:
+    desc: Copy dev/nginx vhosts into platform assets and reload the local nginx container
+    cmds:
+      - bash scripts/nginx-sync.sh
+
+  mock:
+    desc: Run only the mock workspace API
+    cmds:
+      - bun run --cwd packages/mock start
+    interactive: true
+
+  test:
+    desc: Run unit and component tests
+    cmds:
+      - bun run test
+
+  check:
+    desc: Lint, typecheck, test, and confirm generated protos are fresh
+    cmds:
+      - biome check .
+      - bun run typecheck
+      - bun run test
+      - task: proto:check
+
+  dist:
+    desc: Package an Electron installer for this operating system
+    cmds:
+      - bun run --cwd apps/desktop dist

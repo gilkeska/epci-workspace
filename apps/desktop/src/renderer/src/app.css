@@ -1,0 +1,166 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@keska/ui/styles/tailwind";
+@import "@keska/ui/styles/component-chrome";
+@import "@keska/ui/styles/brand-chrome";
+
+@source ".";
+@source "../../../node_modules/@keska/ui/dist";
+@source "../../../node_modules/@keska/auth-core/dist";
+
+html,
+body,
+#root {
+	height: 100%;
+	min-height: 100svh;
+}
+
+/*
+ * macOS: no system title bar. Traffic lights sit in the sidebar's top padding,
+ * in line with the shell's own top bars. Those bars are the window drag region.
+ */
+.epci-desktop .keska-workspace-nav-column {
+	position: relative;
+	padding-top: var(--keska-topbar-block-size);
+}
+
+.epci-desktop .keska-workspace-nav-column::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	right: 0;
+	left: 0;
+	height: var(--keska-topbar-block-size);
+	-webkit-app-region: drag;
+}
+
+.epci-desktop .keska-top-bar,
+.epci-desktop [data-keska-auth-gate] {
+	-webkit-app-region: drag;
+}
+
+.epci-desktop .keska-top-bar :is(button, a, input, textarea, select, [role='button']),
+.epci-desktop [data-keska-auth-gate] :is(button, a, input, textarea, select, [role='button']) {
+	-webkit-app-region: no-drag;
+}
+
+/* Session layout: narrow chat column, companion takes the remainder. */
+.epci-session-layout .keska-workspace-main-surface {
+	flex: 0 1 min(26rem, 42%);
+	max-width: min(26rem, 42%);
+	min-width: 18rem;
+}
+
+.epci-session-layout .keska-workspace-companion-panel {
+	flex: 1 1 auto !important;
+	width: auto !important;
+	max-width: none !important;
+}
+
+.epci-overview-layout .keska-workspace-main-surface {
+	flex: 1 1 auto;
+	max-width: none;
+}
+
+/* Document tabs live in the companion top bar, not a second strip inside Workbench. */
+.epci-workbench-hide-tab-strip .klib-overflowing-tabs-line-strip,
+.epci-workbench-hide-tab-strip .klib-overflowing-tabs-strip-divider {
+	display: none;
+}
+
+.epci-companion-top-bar .keska-top-bar-start {
+	min-width: 0;
+	flex: 1 1 auto;
+}
+
+.epci-project-section-chrome,
+.epci-workspace-nav .keska-rail-nav__section-header:not(button) {
+	cursor: default;
+}
+
+/* Hover actions sit on the row instead of pushing it narrower. */
+.epci-nav-row {
+	position: relative;
+}
+
+.epci-nav-row__actions {
+	position: absolute;
+	inset-inline-end: 0.25rem;
+	top: 50%;
+	z-index: 1;
+	display: flex;
+	transform: translateY(-50%);
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 120ms ease;
+}
+
+.epci-nav-row:hover .epci-nav-row__actions,
+.epci-nav-row:focus-within .epci-nav-row__actions {
+	opacity: 1;
+	pointer-events: auto;
+}
+
+.epci-nav-row__actions--before-chevron {
+	inset-inline-end: 1.75rem;
+}
+
+.epci-split-nav {
+	display: flex;
+	width: 100%;
+	min-width: 0;
+}
+
+/* The rail item rule sets width: 100% on every child, which pushes the chevron past the sidebar edge. */
+.epci-split-nav > .keska-rail-nav__item {
+	width: auto;
+	min-width: 0;
+}
+
+.epci-split-nav > .epci-split-nav__toggle {
+	width: 1.75rem;
+	min-width: 1.75rem;
+	flex: 0 0 1.75rem;
+	justify-content: center;
+	padding-inline: 0;
+	overflow: visible;
+}
+
+.epci-split-nav__toggle svg {
+	width: 14px;
+	height: 14px;
+}
+
+.epci-split-nav__chevron {
+	display: inline-flex;
+	color: var(--text-muted);
+	transition: transform 120ms ease;
+}
+
+.epci-split-nav__chevron--open {
+	transform: rotate(180deg);
+}
+
+.epci-session-rename {
+	min-width: 0;
+	flex: 1 1 auto;
+	height: 100%;
+	margin: 0;
+	padding: 0;
+	border: none;
+	border-radius: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	font-size: var(--keska-rail-item-font-size);
+	font-weight: var(--font-weight-prose);
+	line-height: var(--control-line-height-large);
+	letter-spacing: var(--control-letter-spacing);
+	outline: none;
+	box-shadow: inset 0 -1px 0 var(--sidebar-primary);
+}
+
+/* Slightly above rail prose (380 light / 400 dark). No named token at 460. */
+.epci-project-nav .keska-rail-nav__item-label {
+	font-weight: 460;
+}

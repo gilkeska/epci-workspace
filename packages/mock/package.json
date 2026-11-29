@@ -1,0 +1,26 @@
+{
+  "name": "@epci/mock",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "start": "bun src/main.ts",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@bufbuild/protobuf": "^2.12.0",
+    "@connectrpc/connect": "^2.1.1",
+    "@connectrpc/connect-node": "^2.1.1",
+    "@epci/proto": "workspace:*"
+  },
+  "devDependencies": {
+    "@connectrpc/connect-web": "^2.1.1",
+    "vitest": "^3.2.4"
+  }
+}

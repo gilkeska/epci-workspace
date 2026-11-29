@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>EPCI Workspace</title>
+		<script>
+			(() => {
+				const STORAGE_KEY = 'keska-color-scheme';
+				const root = document.documentElement;
+				const stored = localStorage.getItem(STORAGE_KEY);
+				const pref = stored === 'light' || stored === 'dark' || stored === 'system' ? stored : 'system';
+				if (pref === 'light') {
+					root.setAttribute('data-theme', 'light');
+					root.classList.remove('dark');
+				} else if (pref === 'dark') {
+					root.setAttribute('data-theme', 'dark');
+					root.classList.add('dark');
+				} else {
+					root.removeAttribute('data-theme');
+					root.classList.toggle('dark', window.matchMedia('(prefers-color-scheme: dark)').matches);
+				}
+			})();
+		</script>
+	</head>
+	<body>
+		<div id="root"></div>
+		<script type="module" src="./src/main.tsx"></script>
+	</body>
+</html>

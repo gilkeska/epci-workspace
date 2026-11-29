@@ -1,0 +1,140 @@
+import type { GlobalScreen, Phase, Project, Thread } from '@epci/client';
+import {
+	KESKA_RAIL_NAV,
+	KESKA_RAIL_NAV_EXPANDED,
+	KeskaTopBarAccountMenu,
+	ScrollArea,
+	cn,
+} from '@keska/ui';
+import { buildWorkspaceNavTree } from './buildWorkspaceNavTree';
+import { GlobalNavRow } from './rail/GlobalNavRow';
+import { PhaseNavGroup } from './rail/PhaseNavGroup';
+import { ProjectNavRow } from './rail/ProjectNavRow';
+import { ProjectSectionChrome } from './rail/ProjectSectionChrome';
+import { RailSectionHeader } from './rail/RailSectionHeader';
+import { SessionNavRow } from './rail/SessionNavRow';
+import { useRailNavCollapseState } from './rail/useRailNavCollapseState';
+import { GLOBAL_SCREEN_ICONS } from './sidebarIcons';
+import type { WorkspaceSelection } from './workspaceSelection';
+import { selectionToNavId } from './workspaceNavIds';
+
+export type WorkspaceSidebarProps = {
+	globalScreens: GlobalScreen[];
+	projects: Project[];
+	phases: Phase[];
+	threads: Thread[];
+	projectId: string;
+	projectTitle: string;
+	selection: WorkspaceSelection;
+	sessionLabel: string;
+	onSelect: (selection: WorkspaceSelection) => void;
+	onProjectChange: (projectId: string) => void;
+	onCreateSession: (parent: { kind: 'project' | 'phase'; id: string }) => void;
+	onArchiveSession: (threadId: string) => void;
+	onRenameSession: (threadId: string, title: string) => void;
+	onSignOut: () => void;
+};
+
+export function WorkspaceSidebar({
+	globalScreens,
+	projects,
+	phases,
+	threads,
+	projectId,
+	projectTitle,
+	selection,
+	sessionLabel,
+	onSelect,
+	onProjectChange,
+	onCreateSession,
+	onArchiveSession,
+	onRenameSession,
+	onSignOut,
+}: WorkspaceSidebarProps) {
+	const activeNavId = selectionToNavId(selection);
+	const tree = buildWorkspaceNavTree(threads, projectId, phases);
+	const collapse = useRailNavCollapseState({ activeNavId, projectId, phases, threads });
+
+	return (
+		<div className={cn(KESKA_RAIL_NAV, KESKA_RAIL_NAV_EXPANDED, 'epci-workspace-nav h-full min-h-0')}>
+			<ScrollArea className="min-h-0 w-full flex-1" contentClassName="pe-0" orientation="vertical" scrollX={false}>
+				<nav aria-label="Workspace navigation" className="keska-rail-nav__list">
+					<div className="keska-rail-nav__section">
+						<RailSectionHeader
+							label="Workspace"
+							open={collapse.isSectionOpen(collapse.WORKSPACE_SECTION_ID)}
+							onToggle={() => collapse.toggleSection(collapse.WORKSPACE_SECTION_ID)}
+						/>
+						{collapse.isSectionOpen(collapse.WORKSPACE_SECTION_ID) ? (
+							<div className="keska-rail-nav__section-items">
+								{globalScreens.map((screen) => (
+									<GlobalNavRow
+										key={screen.id}
+										label={screen.title}
+										iconName={GLOBAL_SCREEN_ICONS[screen.id] ?? 'LayoutDashboard'}
+										selected={activeNavId === selectionToNavId({ kind: 'global', id: screen.id })}
+										onSelect={() => onSelect({ kind: 'global', id: screen.id })}
+									/>
+								))}
+							</div>
+						) : null}
+					</div>
+
+					<div className="keska-rail-nav__section keska-rail-nav__section--follows">
+						<ProjectSectionChrome projectId={projectId} projects={projects} onProjectChange={onProjectChange} />
+						<div className="keska-rail-nav__section-items">
+							<ProjectNavRow
+								projectTitle={projectTitle}
+								open={collapse.projectTreeOpen}
+								selected={activeNavId === selectionToNavId({ kind: 'project', id: projectId })}
+								onOpenOverview={() => onSelect({ kind: 'project', id: projectId })}
+								onToggle={() => collapse.setProjectTreeOpen((open) => !open)}
+								onCreateSession={() => onCreateSession({ kind: 'project', id: projectId })}
+							/>
+							{collapse.projectTreeOpen ? (
+								<div className="keska-rail-nav__sublist">
+									{tree.projectSessions.map((thread) => (
+										<SessionNavRow
+											key={thread.id}
+											nested
+											thread={thread}
+											selected={activeNavId === selectionToNavId({ kind: 'session', threadId: thread.id })}
+											onSelect={() => onSelect({ kind: 'session', threadId: thread.id })}
+											onArchive={() => onArchiveSession(thread.id)}
+											onRename={(title) => onRenameSession(thread.id, title)}
+										/>
+									))}
+								</div>
+							) : null}
+							{phases.map((phase) => (
+								<PhaseNavGroup
+									key={phase.id}
+									phase={phase}
+									sessions={tree.phaseSessions.get(phase.id) ?? []}
+									open={collapse.isPhaseGroupOpen(phase.id)}
+									activeNavId={activeNavId}
+									onToggle={() => collapse.togglePhaseGroup(phase.id)}
+									onCreateSession={() => onCreateSession({ kind: 'phase', id: phase.id })}
+									onSelectSession={(threadId) => onSelect({ kind: 'session', threadId })}
+									onArchiveSession={onArchiveSession}
+									onRenameSession={onRenameSession}
+									onSelectOverview={() => onSelect({ kind: 'phase', id: phase.id })}
+								/>
+							))}
+						</div>
+					</div>
+				</nav>
+			</ScrollArea>
+
+			<div className="keska-rail-nav__footer keska-rail-nav__footer--content">
+				<div aria-hidden className="keska-rail-nav__footer-separator" />
+				<KeskaTopBarAccountMenu
+					email={sessionLabel}
+					triggerVariant="rail"
+					placement="rail-footer"
+					onSignOut={onSignOut}
+				/>
+			</div>
+		</div>
+	);
+}

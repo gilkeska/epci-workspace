@@ -1,0 +1,248 @@
+syntax = "proto3";
+
+package keska.epci.workspace.v1;
+
+// Workspace data the desktop shell reads. A later backend implements the same
+// services; the renderer only ever calls them through Connect.
+
+service ThreadService {
+  rpc ListThreads(ListThreadsRequest) returns (ListThreadsResponse);
+  rpc GetThread(GetThreadRequest) returns (Thread);
+  rpc CreateThread(CreateThreadRequest) returns (Thread);
+  rpc ArchiveThread(ArchiveThreadRequest) returns (Thread);
+  rpc RenameThread(RenameThreadRequest) returns (Thread);
+}
+
+service NavigationService {
+  rpc ListGlobalScreens(ListGlobalScreensRequest) returns (ListGlobalScreensResponse);
+  rpc ListProjects(ListProjectsRequest) returns (ListProjectsResponse);
+  rpc ListPhases(ListPhasesRequest) returns (ListPhasesResponse);
+  rpc GetOverview(GetOverviewRequest) returns (Overview);
+  rpc GetWorkModule(GetWorkModuleRequest) returns (WorkModuleView);
+  rpc ListWorkItems(ListWorkItemsRequest) returns (ListWorkItemsResponse);
+}
+
+service MessageService {
+  rpc ListMessages(ListMessagesRequest) returns (ListMessagesResponse);
+  rpc SendMessage(SendMessageRequest) returns (SendMessageResponse);
+}
+
+service DocumentService {
+  rpc ListDocuments(ListDocumentsRequest) returns (ListDocumentsResponse);
+  rpc GetDocument(GetDocumentRequest) returns (Document);
+  rpc UpdateDocument(UpdateDocumentRequest) returns (Document);
+}
+
+enum ChatRole {
+  CHAT_ROLE_UNSPECIFIED = 0;
+  CHAT_ROLE_USER = 1;
+  CHAT_ROLE_ASSISTANT = 2;
+}
+
+enum ThreadParentKind {
+  THREAD_PARENT_UNSPECIFIED = 0;
+  THREAD_PARENT_PROJECT = 1;
+  THREAD_PARENT_PHASE = 2;
+}
+
+enum OverviewKind {
+  OVERVIEW_UNSPECIFIED = 0;
+  OVERVIEW_GLOBAL = 1;
+  OVERVIEW_PROJECT = 2;
+  OVERVIEW_PHASE = 3;
+}
+
+message Thread {
+  string id = 1;
+  string title = 2;
+  int64 updated_at_unix_ms = 3;
+  repeated string document_ids = 4;
+  ThreadParentKind parent_kind = 5;
+  string parent_id = 6;
+  int64 archived_at_unix_ms = 7;
+}
+
+message ListThreadsRequest {
+  bool include_archived = 1;
+}
+
+message ListThreadsResponse {
+  repeated Thread threads = 1;
+}
+
+message GetThreadRequest {
+  string id = 1;
+}
+
+message CreateThreadRequest {
+  string title = 1;
+  ThreadParentKind parent_kind = 2;
+  string parent_id = 3;
+}
+
+message ArchiveThreadRequest {
+  string id = 1;
+}
+
+message RenameThreadRequest {
+  string id = 1;
+  string title = 2;
+}
+
+message GlobalScreen {
+  string id = 1;
+  string title = 2;
+}
+
+message ListGlobalScreensRequest {}
+
+message ListGlobalScreensResponse {
+  repeated GlobalScreen screens = 1;
+}
+
+message Project {
+  string id = 1;
+  string title = 2;
+}
+
+message ListProjectsRequest {}
+
+message ListProjectsResponse {
+  repeated Project projects = 1;
+}
+
+message Phase {
+  string id = 1;
+  string project_id = 2;
+  string title = 3;
+  int32 sort_order = 4;
+}
+
+message ListPhasesRequest {
+  string project_id = 1;
+}
+
+message ListPhasesResponse {
+  repeated Phase phases = 1;
+}
+
+message Overview {
+  string id = 1;
+  string title = 2;
+  string body = 3;
+}
+
+message GetOverviewRequest {
+  OverviewKind kind = 1;
+  string id = 2;
+}
+
+enum WorkScopeKind {
+  WORK_SCOPE_UNSPECIFIED = 0;
+  WORK_SCOPE_PROJECT = 1;
+  WORK_SCOPE_PHASE = 2;
+}
+
+enum WorkModule {
+  WORK_MODULE_UNSPECIFIED = 0;
+  WORK_MODULE_OVERVIEW = 1;
+  WORK_MODULE_PLAN = 2;
+  WORK_MODULE_LIBRARY = 3;
+  WORK_MODULE_DIARY = 4;
+  WORK_MODULE_PROCUREMENT = 5;
+  WORK_MODULE_ESTIMATION = 6;
+}
+
+message WorkModuleMetric {
+  string label = 1;
+  string value = 2;
+  string hint = 3;
+}
+
+message WorkModuleRow {
+  string id = 1;
+  string title = 2;
+  string detail = 3;
+  string status = 4;
+}
+
+message WorkModuleView {
+  WorkModule module = 1;
+  string description = 2;
+  repeated WorkModuleMetric metrics = 3;
+  repeated WorkModuleRow rows = 4;
+}
+
+message GetWorkModuleRequest {
+  WorkScopeKind scope_kind = 1;
+  string id = 2;
+  WorkModule module = 3;
+}
+
+message WorkItem {
+  string id = 1;
+  string title = 2;
+  string project_title = 3;
+  string priority = 4;
+  string status = 5;
+  string start_date = 6;
+  string end_date = 7;
+  string created_by = 8;
+  string assignee = 9;
+  bool assigned = 10;
+  bool following = 11;
+}
+
+message ListWorkItemsRequest {}
+
+message ListWorkItemsResponse {
+  repeated WorkItem items = 1;
+}
+
+message ChatMessage {
+  string id = 1;
+  string thread_id = 2;
+  ChatRole role = 3;
+  string body = 4;
+  int64 created_at_unix_ms = 5;
+}
+
+message ListMessagesRequest {
+  string thread_id = 1;
+}
+
+message ListMessagesResponse {
+  repeated ChatMessage messages = 1;
+}
+
+message SendMessageRequest {
+  string thread_id = 1;
+  string body = 2;
+}
+
+message SendMessageResponse {
+  ChatMessage user_message = 1;
+  ChatMessage assistant_message = 2;
+}
+
+message Document {
+  string id = 1;
+  string title = 2;
+  string body = 3;
+  int64 updated_at_unix_ms = 4;
+}
+
+message ListDocumentsRequest {}
+
+message ListDocumentsResponse {
+  repeated Document documents = 1;
+}
+
+message GetDocumentRequest {
+  string id = 1;
+}
+
+message UpdateDocumentRequest {
+  string id = 1;
+  string body = 2;
+}

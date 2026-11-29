@@ -1,0 +1,40 @@
+---
+description: EPCI workspace quality bar — architecture, @keska/ui, tests, mock-backed data
+alwaysApply: true
+---
+
+# EPCI Workspace engineering standards
+
+Prioritize **correct architecture and lasting organization** over the smallest possible diff. A focused, well-structured change beats stacking local patches.
+
+## Quality and structure
+
+- Match existing layout: `packages/proto`, `packages/client`, `packages/mock`, `apps/desktop` (renderer + Electron main). Shared Vite/Electron config lives under `apps/desktop/build/`.
+- Types are strict; public APIs are typed end-to-end. No ad-hoc `any`, no duplicate helpers when something already exists in-repo or in `@keska/ui`.
+- Auth follows keska-auth **portal-auth** (`createPortalAuth`, `BrowserAuthGate` on `/login`, `TenantProjectSetupGate` on `/app`). Do not invent parallel auth paths.
+- Renderer talks to workspace data **only** via `@epci/client` and Connect-RPC. **Never** import `@epci/mock` in renderer, routes, or UI tests that pretend to be the app shell.
+
+## UI (`@keska/ui`)
+
+- **Default:** compose screens from `@keska/ui` and Keska Titanium tokens (`apps/desktop/src/renderer/src/app.css` imports). Reuse shell primitives (`KeskaWorkspaceShell`, `KeskaTopBar`, `ChatContainer`, `Workbench`, `IconSpinner`, etc.) before custom markup.
+- **If libui is missing something:** stop and **propose adding it to `keska-libui`** (preferred). Do not grow one-off UI in the desktop app without saying so.
+- **Project-only components** are allowed only when the user **explicitly approves** a temporary gap-fill. Build them so they can move to libui later: small surface, token-driven styles, no copied primitives, clear name under `apps/desktop/src/renderer/src/components/` (not scattered in routes).
+- Do **not** fork keska-auth UI; use `@keska/auth-core/react` and the documented gates. The Vite compat plugin in `build/vite/keska-auth-core-compat.ts` is the only approved dependency pin workaround until versions align.
+
+## Data and backend boundary
+
+- **All workspace data** (threads, messages, documents) flows: **mock server** (`packages/mock`) in dev/packaged loopback → **Connect** (`packages/proto`) → **`@epci/client`** → React.
+- New entities or RPCs: update `.proto`, regenerate (`task proto:gen`), implement in mock + client tests, then wire the renderer. Replacing the mock with a real backend must not require renderer changes beyond env/upstream configuration.
+- Bearer auth on workspace RPCs uses `portal.getAccessToken()`; the mock only validates that a bearer is present.
+
+## Testing
+
+- **Required** for behavior you add or change: Vitest in the owning package (`task check` / `bun run test`).
+- **Mock:** store and server integration tests in `packages/mock`; client tests against a running mock or realistic Connect stubs in `packages/client`.
+- **Desktop:** node tests for main/shared/build; renderer component tests with Testing Library (no `globalThis.React` hack; automatic JSX runtime).
+- Do not merge untested auth, client mapping, or shell flows. Prefer tests that assert real behavior (ordering, auth headers, error paths), not snapshot noise.
+
+## Dev and Electron
+
+- One Vite on **8790**, served at **`https://epci.app.keska.dev`** via platform nginx; `task dev` and `task dev:web` are mutually exclusive (same port).
+- Sign-in: `VITE_KESKA_AUTH_TENANT_SLUG=keska`, auth RPCs to `auth2.keska.dev`. Do not reintroduce same-origin auth proxy hacks without a written design.
