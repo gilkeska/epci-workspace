@@ -90,28 +90,40 @@ body,
 	max-width: none;
 }
 
-/* Agent session — Cursor-like landing composer and full-width thread in the main split pane. */
+/* Agent session — readable measure solo; full main column when the companion is open. */
 .epci-session-chat.klib-chat-pane {
+	--klib-chat-composer-width: min(100%, var(--content-column-max));
+	--klib-chat-column-width: min(100%, var(--content-column-max));
+}
+
+.epci-session-chat.epci-session-chat--split.klib-chat-pane {
 	--klib-chat-composer-width: 100%;
-	--klib-chat-column-width: 100%;
+	--klib-chat-column-width: min(100%, var(--content-column-max));
 }
 
 .epci-session-chat .klib-chat-pane__hero {
 	display: none;
 }
 
-.epci-session-chat.klib-chat-pane[data-empty] .klib-chat-pane__body {
-	display: flex;
-	min-height: 100%;
-	flex: 1 1 auto;
-	align-items: center;
+/* Empty — center composer vertically (Cursor agent landing). */
+.epci-session-chat.klib-chat-pane[data-empty] {
 	justify-content: center;
 }
 
+.epci-session-chat.klib-chat-pane[data-empty] .klib-chat-pane__body {
+	flex: 0 0 auto;
+	min-height: 0;
+}
+
 .epci-session-chat.klib-chat-pane[data-empty] .klib-chat-pane__composer-host {
-	width: min(100%, 40rem);
+	width: var(--klib-chat-composer-width);
 	padding-inline: var(--space-4);
 	transform: none;
+}
+
+.epci-session-chat .klib-chat-input-shell {
+	border-radius: var(--radius-xl);
+	--klib-chat-input-inner-radius: var(--radius-md);
 }
 
 .epci-session-chat.klib-chat-pane--ghost-composer:not([data-empty]) .klib-chat-pane__composer-host {
@@ -119,6 +131,9 @@ body,
 }
 
 .epci-session-chat .klib-chat-transcript {
+	margin-inline: auto;
+	width: 100%;
+	max-width: var(--klib-chat-column-width);
 	padding-inline: var(--space-4);
 	padding-block: var(--space-2) var(--space-3);
 }

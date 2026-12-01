@@ -462,6 +462,7 @@ export function WorkspaceScreen({ client, sessionLabel, onLogout }: WorkspaceScr
 					<div className={sessionMode ? 'flex min-h-0 flex-1 flex-col' : 'flex min-h-0 flex-1 flex-col pb-6'}>
 						<WorkspaceBody
 							sessionMode={sessionMode}
+							sessionCompanionOpen={openDocumentIds.length > 0}
 							timelineMessages={timelineMessages}
 							onSendMessage={handleSendMessage}
 							route={route}
