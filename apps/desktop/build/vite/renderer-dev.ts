@@ -10,6 +10,8 @@ import { keskaAuthCoreCompat } from './keska-auth-core-compat';
 
 const KESKA_LIBUI_ROOT = fileURLToPath(new URL('../../../../../keska-libui', import.meta.url));
 const EPCI_DESKTOP_ROOT = fileURLToPath(new URL('../..', import.meta.url));
+/** Bun `file:` installs live here; Vite must read them when a deep import misses the libui alias. */
+const EPCI_WORKSPACE_ROOT = fileURLToPath(new URL('../../../..', import.meta.url));
 const LIBUI_PKG = `${KESKA_LIBUI_ROOT}/packages/ui`;
 const LIBUI_CHAT = `${KESKA_LIBUI_ROOT}/packages/chat`;
 const useLinkedLibui = existsSync(`${LIBUI_PKG}/package.json`);
@@ -51,13 +53,20 @@ export const rendererOptimizeDeps: UserConfig['optimizeDeps'] = {
 /** When keska-libui sits next to epci-workspace, resolve UI/chat from source (not Bun’s file: snapshot). */
 export const rendererResolve: UserConfig['resolve'] = useLinkedLibui
 	? {
-			alias: {
-				'@keska/ui': path.join(LIBUI_PKG, 'src/index.ts'),
-				'@keska/ui/styles/tailwind': path.join(LIBUI_PKG, 'src/styles/tailwind.entry.css'),
-				'@keska/ui/styles/component-chrome': path.join(LIBUI_PKG, 'src/styles/component-chrome.css'),
-				'@keska/ui/styles/brand-chrome': path.join(LIBUI_PKG, 'src/styles/brand-chrome.css'),
-				'@keska/chat': path.join(LIBUI_CHAT, 'src/index.ts'),
-			},
+			alias: [
+				{ find: '@keska/ui/styles/tailwind', replacement: path.join(LIBUI_PKG, 'src/styles/tailwind.entry.css') },
+				{
+					find: '@keska/ui/styles/component-chrome',
+					replacement: path.join(LIBUI_PKG, 'src/styles/component-chrome.css'),
+				},
+				{
+					find: '@keska/ui/styles/brand-chrome',
+					replacement: path.join(LIBUI_PKG, 'src/styles/brand-chrome.css'),
+				},
+				{ find: /^@keska\/ui\//, replacement: `${path.join(LIBUI_PKG, 'src')}/` },
+				{ find: /^@keska\/ui$/, replacement: path.join(LIBUI_PKG, 'src/index.ts') },
+				{ find: /^@keska\/chat$/, replacement: path.join(LIBUI_CHAT, 'src/index.ts') },
+			],
 			dedupe: ['react', 'react-dom'],
 		}
 	: undefined;
@@ -71,7 +80,7 @@ export function rendererDevServer(): UserConfig['server'] {
 		...(useLinkedLibui
 			? {
 					fs: {
-						allow: [EPCI_DESKTOP_ROOT, KESKA_LIBUI_ROOT],
+						allow: [EPCI_DESKTOP_ROOT, EPCI_WORKSPACE_ROOT, KESKA_LIBUI_ROOT],
 					},
 				}
 			: {}),
