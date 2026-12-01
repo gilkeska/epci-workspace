@@ -1,6 +1,5 @@
 import type { Project, WorkItem, WorkModuleId, WorkModuleView, WorkspaceClient } from '@epci/client';
 import { ChatContainer, type ChatTimelineMessage } from '@keska/chat';
-import { cn } from '@keska/ui';
 import type { FrameSummary } from './AgreementTable';
 import { CompanyScreen, isCompanyPage } from './company/CompanyScreen';
 import { DiaryScreen } from './DiaryScreen';
@@ -22,7 +21,6 @@ export function loadsModuleView(module: WorkModuleId): boolean {
 
 export function WorkspaceBody({
 	sessionMode,
-	sessionCompanionOpen,
 	timelineMessages,
 	onSendMessage,
 	route,
@@ -41,8 +39,6 @@ export function WorkspaceBody({
 	agreementTitle,
 }: {
 	sessionMode: boolean;
-	/** Document companion visible — widens thread to the split pane. */
-	sessionCompanionOpen?: boolean;
 	timelineMessages: ChatTimelineMessage[];
 	onSendMessage: (body: string) => void;
 	route: WorkspaceRoute;
@@ -64,9 +60,10 @@ export function WorkspaceBody({
 	if (sessionMode) {
 		return (
 			<ChatContainer
-				className={cn('epci-session-chat', sessionCompanionOpen && 'epci-session-chat--split')}
+				className="epci-session-chat"
 				composerShellRadius="lg"
-				composerVariant="ghost"
+				composerTextareaDensity="comfortable"
+				composerVariant="primary-subtle"
 				emptyHero={<></>}
 				emptyInputPlaceholder="Ask about the work in front of you"
 				inputPlaceholder="Ask about the work in front of you"
