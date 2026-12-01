@@ -14,7 +14,8 @@
     "check": "biome check . && bun run typecheck && bun run test && bun run proto:check"
   },
   "overrides": {
-    "@keska/ui": "6.5.0"
+    "@keska/ui": "6.6.1",
+    "@keska/graph": "6.6.1"
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.16",

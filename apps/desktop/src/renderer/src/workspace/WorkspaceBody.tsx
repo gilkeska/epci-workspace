@@ -1,5 +1,5 @@
 import type { Project, WorkItem, WorkModuleId, WorkModuleView, WorkspaceClient } from '@epci/client';
-import { ChatContainer, type ChatTimelineMessage } from '@keska/ui';
+import { ChatContainer, type ChatTimelineMessage } from '@keska/chat';
 import type { FrameSummary } from './AgreementTable';
 import { CompanyScreen, isCompanyPage } from './company/CompanyScreen';
 import { DiaryScreen } from './DiaryScreen';
