@@ -14,7 +14,9 @@
     "check": "biome check . && bun run typecheck && bun run test && bun run proto:check"
   },
   "overrides": {
-    "@keska/ui": "6.5.0"
+    "@keska/chat": "file:/Users/gilbm/Documents/Kesk2/keska-libui/packages/chat",
+    "@keska/ui": "file:/Users/gilbm/Documents/Kesk2/keska-libui/packages/ui",
+    "@keska/graph": "6.5.0"
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.16",

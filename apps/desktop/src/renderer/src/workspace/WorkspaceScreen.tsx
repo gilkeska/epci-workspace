@@ -1,6 +1,7 @@
 import type { Document, Thread, WorkItem, WorkModuleId, WorkModuleView, WorkspaceClient } from '@epci/client';
 import {
 	Callout,
+	KESKA_WORKSPACE_COMPANION_SIZING_AGENT,
 	KeskaTopBar,
 	KeskaWorkspaceCompanionTrigger,
 	KeskaWorkspaceNavTrigger,
@@ -11,6 +12,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FrameSummary } from './AgreementTable';
 import { ContentChromeProvider, ContentChromeSlot, useContentChromeTargets } from './contentChrome';
 import { DocumentCompanion } from './DocumentCompanion';
+import { ExpandCompanionWhenDocumentsOpen, SessionLinkedDocumentActions } from './SessionWorkspaceChrome';
 import { errorMessage } from './errorMessage';
 import { ModuleSelect } from './ModuleSelect';
 import { toTimelineMessage } from './toTimelineMessage';
@@ -144,22 +146,26 @@ export function WorkspaceScreen({ client, sessionLabel, onLogout }: WorkspaceScr
 		};
 	}, [client, projectId]);
 
-	const openDocumentKey = sessionThreadId
-		? (threads.find((thread) => thread.id === sessionThreadId)?.documentIds.join('\0') ?? '')
-		: '';
+	const sessionThread = useMemo(
+		() => (sessionThreadId ? (threads.find((thread) => thread.id === sessionThreadId) ?? null) : null),
+		[sessionThreadId, threads],
+	);
+	const sessionLinkedDocumentIds = sessionThread?.documentIds ?? [];
 
 	useEffect(() => {
 		if (sessionThreadId) {
 			void loadMessagesForThread(sessionThreadId);
-			const docIds = openDocumentKey.length > 0 ? openDocumentKey.split('\0') : [];
-			setOpenDocumentIds(docIds);
-			setActiveDocumentId(docIds[0] ?? null);
 			return;
 		}
 		setMessages([]);
 		setOpenDocumentIds([]);
 		setActiveDocumentId(null);
-	}, [loadMessagesForThread, openDocumentKey, sessionThreadId]);
+	}, [loadMessagesForThread, sessionThreadId]);
+
+	const openDocument = useCallback((documentId: string) => {
+		setOpenDocumentIds((current) => (current.includes(documentId) ? current : [...current, documentId]));
+		setActiveDocumentId(documentId);
+	}, []);
 
 	const workScope = useMemo(() => {
 		if (route.focus.kind !== 'project') return null;
@@ -383,7 +389,17 @@ export function WorkspaceScreen({ client, sessionLabel, onLogout }: WorkspaceScr
 					{workScope ? (
 						<ModuleSelect scopeKind={workScope.kind} value={activeModule} onChange={setProjectModule} />
 					) : null}
-					{sessionMode ? <KeskaWorkspaceCompanionTrigger when="collapsed" /> : null}
+					{sessionMode ? (
+						<SessionLinkedDocumentActions
+							documents={documents}
+							linkedDocumentIds={sessionLinkedDocumentIds}
+							openDocumentIds={openDocumentIds}
+							onOpenDocument={openDocument}
+						/>
+					) : null}
+					{sessionMode && openDocumentIds.length > 0 ? (
+						<KeskaWorkspaceCompanionTrigger when="collapsed" />
+					) : null}
 				</>
 			}
 		/>
@@ -419,8 +435,9 @@ export function WorkspaceScreen({ client, sessionLabel, onLogout }: WorkspaceScr
 				sidebarVariant="wide"
 				sidebar={sidebar}
 				topBar={topBar}
+				companionSizing={sessionMode ? KESKA_WORKSPACE_COMPANION_SIZING_AGENT : undefined}
 				companionPanel={
-					sessionMode ? (
+					sessionMode && openDocumentIds.length > 0 ? (
 						<DocumentCompanion
 							client={client}
 							documents={documents}
@@ -433,6 +450,7 @@ export function WorkspaceScreen({ client, sessionLabel, onLogout }: WorkspaceScr
 					) : undefined
 				}
 			>
+				{sessionMode ? <ExpandCompanionWhenDocumentsOpen openDocumentCount={openDocumentIds.length} /> : null}
 				<div className="flex h-full min-h-0 flex-col">
 					{actionError ? (
 						<div className="px-4 pt-3">

@@ -1,5 +1,5 @@
 import type { Project, WorkItem, WorkModuleId, WorkModuleView, WorkspaceClient } from '@epci/client';
-import { ChatContainer, type ChatTimelineMessage } from '@keska/ui';
+import { ChatContainer, type ChatTimelineMessage } from '@keska/chat';
 import type { FrameSummary } from './AgreementTable';
 import { CompanyScreen, isCompanyPage } from './company/CompanyScreen';
 import { DiaryScreen } from './DiaryScreen';
@@ -10,6 +10,7 @@ import { PlanScreen } from './PlanScreen';
 import { EstimationScreen } from './project/EstimationScreen';
 import { OverviewScreen } from './project/OverviewScreen';
 import { ProcurementScreen } from './project/ProcurementScreen';
+import { SessionCommonTopics } from './SessionCommonTopics';
 import type { WorkspaceRoute } from './workspaceRoute';
 
 type WorkScopeRef = { kind: 'project' | 'phase'; id: string };
@@ -58,15 +59,24 @@ export function WorkspaceBody({
 }) {
 	const companyView = route.focus.kind === 'place' && route.focus.place === 'company' ? route.focus.view : 'overview';
 	if (sessionMode) {
+		const sessionEmpty = timelineMessages.length === 0;
 		return (
-			<ChatContainer
-				messages={timelineMessages}
-				showAttachButton={false}
-				showDictationButton={false}
-				emptyStateTitle="Ask about the work in front of you"
-				landingComposer={false}
-				onSendMessage={onSendMessage}
-			/>
+			<div className="epci-session-landing flex min-h-0 flex-1 flex-col">
+				<ChatContainer
+					className="epci-session-chat min-h-0 flex-1"
+					composerShellRadius="lg"
+					composerTextareaDensity="comfortable"
+					composerVariant="primary-subtle"
+					emptyHero={<></>}
+					emptyInputPlaceholder="Let's get to work"
+					inputPlaceholder="Let's get to work"
+					messages={timelineMessages}
+					showAttachButton={false}
+					showDictationButton={false}
+					onSendMessage={onSendMessage}
+				/>
+				{sessionEmpty ? <SessionCommonTopics onSelectTopic={onSendMessage} /> : null}
+			</div>
 		);
 	}
 	if (route.focus.kind === 'place' && route.focus.place === 'my-work') {

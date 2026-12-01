@@ -228,6 +228,7 @@ describe('WorkspaceScreen', () => {
 		expect((await screen.findByRole('navigation', { name: 'Location' })).textContent).toContain('Planning');
 		expect((await screen.findByRole('navigation', { name: 'Location' })).textContent).toContain('Isolation checklist');
 		expect(await screen.findByText('Start with the isolation plan.')).toBeTruthy();
+		fireEvent.click(await screen.findByRole('button', { name: 'Open Isolation plan' }));
 		await waitFor(() => {
 			expect(screen.getByDisplayValue('Confirm blinds.')).toBeTruthy();
 		});

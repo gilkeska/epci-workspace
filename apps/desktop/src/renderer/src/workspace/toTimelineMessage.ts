@@ -1,5 +1,5 @@
 import type { ChatMessage } from '@epci/client';
-import type { ChatTimelineMessage } from '@keska/ui';
+import type { ChatTimelineMessage } from '@keska/chat';
 
 export function toTimelineMessage(message: ChatMessage): ChatTimelineMessage {
 	if (message.role === 'user') {
