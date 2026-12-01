@@ -118,7 +118,8 @@ body,
 .epci-session-chat.klib-chat-pane[data-empty] .klib-chat-pane__composer-host {
 	width: var(--klib-chat-composer-width);
 	padding-inline: var(--space-4);
-	transform: none;
+	/* Nudge above geometric center — workbench chrome reads low. */
+	transform: translateY(calc(-1 * min(7vh, 3.5rem)));
 }
 
 .epci-session-chat .klib-chat-input-shell {
