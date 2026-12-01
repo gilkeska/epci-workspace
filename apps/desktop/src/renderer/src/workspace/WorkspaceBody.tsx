@@ -60,11 +60,15 @@ export function WorkspaceBody({
 	if (sessionMode) {
 		return (
 			<ChatContainer
+				className="epci-session-chat"
+				composerVariant="ghost"
+				composerWidth="100%"
+				emptyHero={<></>}
+				emptyInputPlaceholder="Ask about the work in front of you"
+				inputPlaceholder="Ask about the work in front of you"
 				messages={timelineMessages}
 				showAttachButton={false}
 				showDictationButton={false}
-				emptyStateTitle="Ask about the work in front of you"
-				landingComposer={false}
 				onSendMessage={onSendMessage}
 			/>
 		);

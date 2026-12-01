@@ -90,6 +90,39 @@ body,
 	max-width: none;
 }
 
+/* Agent session — Cursor-like landing composer and full-width thread in the main split pane. */
+.epci-session-chat.klib-chat-pane {
+	--klib-chat-composer-width: 100%;
+	--klib-chat-column-width: 100%;
+}
+
+.epci-session-chat .klib-chat-pane__hero {
+	display: none;
+}
+
+.epci-session-chat.klib-chat-pane[data-empty] .klib-chat-pane__body {
+	display: flex;
+	min-height: 100%;
+	flex: 1 1 auto;
+	align-items: center;
+	justify-content: center;
+}
+
+.epci-session-chat.klib-chat-pane[data-empty] .klib-chat-pane__composer-host {
+	width: min(100%, 40rem);
+	padding-inline: var(--space-4);
+	transform: none;
+}
+
+.epci-session-chat.klib-chat-pane--ghost-composer:not([data-empty]) .klib-chat-pane__composer-host {
+	padding-inline: var(--space-4);
+}
+
+.epci-session-chat .klib-chat-transcript {
+	padding-inline: var(--space-4);
+	padding-block: var(--space-2) var(--space-3);
+}
+
 /* Document tabs live in the companion top bar, not a second strip inside Workbench. */
 .epci-workbench-hide-tab-strip .klib-overflowing-tabs-line-strip,
 .epci-workbench-hide-tab-strip .klib-overflowing-tabs-strip-divider {
