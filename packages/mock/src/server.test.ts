@@ -1,7 +1,7 @@
 import type { Server } from 'node:http';
 import { Code, ConnectError, createClient } from '@connectrpc/connect';
 import { createConnectTransport } from '@connectrpc/connect-web';
-import { DocumentService, MessageService, NavigationService, OverviewKind, ThreadParentKind, ThreadService, WorkModule, WorkScopeKind } from '@epci/proto';
+import { CompanyCatalogKind, DocumentService, MessageService, NavigationService, OverviewKind, ThreadParentKind, ThreadService, WorkModule, WorkScopeKind } from '@epci/proto';
 import { afterEach, describe, expect, it } from 'vitest';
 import { startWorkspaceServer } from './server';
 
@@ -73,6 +73,13 @@ describe('workspace connect server', () => {
 				module: WorkModule.DIARY,
 			}),
 		).rejects.toMatchObject({ code: Code.InvalidArgument });
+		const master = await authed.navigation.getMasterPlan({ frameAgreementId: 'frame-refining' });
+		expect(master.nodes.some((node) => node.title === 'Refinery turnaround')).toBe(true);
+		expect(master.nodes.some((node) => node.title === 'Catalyst changeout')).toBe(false);
+		const storage = await authed.navigation.listCompanyCatalog({
+			kind: CompanyCatalogKind.COMPANY_CATALOG_STORAGE,
+		});
+		expect(storage.objects.some((row) => row.body.case === 'storage' && row.body.value.code === 'MP2H')).toBe(true);
 
 		const created = await authed.threads.createThread({
 			title: 'Field question',

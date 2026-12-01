@@ -44,19 +44,47 @@ body,
 	-webkit-app-region: no-drag;
 }
 
-/* Session layout: narrow chat column, companion takes the remainder. */
-.epci-session-layout .keska-workspace-main-surface {
-	flex: 0 1 min(26rem, 42%);
-	max-width: min(26rem, 42%);
-	min-width: 18rem;
+/*
+ * On a wide window the top bar sits in the main surface, and the shell gives the
+ * path, the empty center, and the view controls equal thirds. The controls need
+ * the center's share too. The track cannot grow past the bar, so a longer control
+ * scrolls inside the end instead of widening the page.
+ */
+.keska-workspace-main-surface > .keska-top-bar {
+	grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+	width: 100%;
+	min-width: 0;
 }
 
-.epci-session-layout .keska-workspace-companion-panel {
-	flex: 1 1 auto !important;
-	width: auto !important;
-	max-width: none !important;
+.keska-workspace-main-surface > .keska-top-bar > .keska-top-bar__center {
+	display: none;
 }
 
+.keska-workspace-main-surface > .keska-top-bar > .keska-top-bar__end {
+	grid-column: 2;
+	min-width: 0;
+	overflow-x: auto;
+	scrollbar-width: none;
+}
+
+/*
+ * TabStrip's More menu is position:absolute inside this scrolling end cell, so the
+ * page covers it. Pin the open menu to the button and paint it above the pane.
+ */
+.keska-workspace-main-surface > .keska-top-bar [aria-haspopup='listbox'][aria-expanded='true'] {
+	anchor-name: --epci-view-more;
+}
+
+.keska-workspace-main-surface > .keska-top-bar [aria-haspopup='listbox'][aria-expanded='true'] + div {
+	position: fixed;
+	position-anchor: --epci-view-more;
+	top: calc(anchor(bottom) + 8px);
+	right: anchor(right);
+	left: auto;
+	z-index: var(--z-overlay-dropdown);
+}
+
+/* The shell sizes the companion with an inline pixel width. Do not override it. */
 .epci-overview-layout .keska-workspace-main-surface {
 	flex: 1 1 auto;
 	max-width: none;
@@ -131,6 +159,24 @@ body,
 	height: 14px;
 }
 
+/* Column titles stay one line. A narrow column ellipsizes instead of wrapping. */
+.klib-table {
+	table-layout: fixed;
+	width: 100%;
+}
+
+.klib-table th {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.epci-schedule-table td {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
 .epci-split-nav__chevron {
 	display: inline-flex;
 	color: var(--text-muted);
@@ -163,4 +209,29 @@ body,
 /* Slightly above rail prose (380 light / 400 dark). No named token at 460. */
 .epci-project-nav .keska-rail-nav__item-label {
 	font-weight: 460;
+}
+
+/* Path pickers use the same hover bubble as ghost buttons. The select's own hover fill loses to a transparent background. */
+.keska-top-bar-breadcrumb-list [role='combobox']:hover {
+	background-color: var(--color-muted);
+}
+
+/* Deadline calendar is the month or week itself. It fills the pane; the mini-month column stays out of the grid. */
+.epci-deadline-calendar,
+.epci-deadline-calendar .klib-advanced-calendar {
+	height: 100%;
+	min-height: 0;
+}
+
+.epci-deadline-calendar .klib-advanced-calendar[data-sidebar-in-grid='true'] {
+	--klib-advanced-calendar-sidebar-width: 0px;
+}
+
+.epci-deadline-calendar .klib-advanced-calendar-sidebar-cell {
+	display: none;
+}
+
+.epci-deadline-calendar button[aria-label='Hide sidebar'],
+.epci-deadline-calendar button[aria-label='Show sidebar'] {
+	display: none;
 }

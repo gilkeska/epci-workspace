@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode, type RefCallback } from 'react';
+import { createContext, type ReactNode, type RefCallback, useCallback, useContext, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 type ChromeTargets = {
@@ -12,11 +12,7 @@ const ContentChromeContext = createContext<ChromeTargets>({ leading: null, trail
  * Workspace chrome service. A screen publishes controls with `ContentChrome`;
  * the shell places `leading` beside the location and `trailing` at the end of the top bar.
  */
-export function ContentChromeProvider({
-	leading,
-	trailing,
-	children,
-}: ChromeTargets & { children: ReactNode }) {
+export function ContentChromeProvider({ leading, trailing, children }: ChromeTargets & { children: ReactNode }) {
 	const value = useMemo(() => ({ leading, trailing }), [leading, trailing]);
 	return <ContentChromeContext.Provider value={value}>{children}</ContentChromeContext.Provider>;
 }

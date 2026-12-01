@@ -1,4 +1,4 @@
-import { Icon, cn } from '@keska/ui';
+import { cn, Icon } from '@keska/ui';
 import { NavActionButton } from './NavActionButton';
 
 export function ProjectSplitRow({
@@ -51,11 +51,7 @@ export function ProjectSplitRow({
 					</button>
 				</div>
 				<div className="epci-nav-row__actions flex shrink-0 items-center opacity-0 transition-opacity group-hover/nav:opacity-100">
-					<NavActionButton
-						label={`New session under ${projectTitle}`}
-						icon="Plus"
-						onClick={onCreateSession}
-					/>
+					<NavActionButton label={`New session under ${projectTitle}`} icon="Plus" onClick={onCreateSession} />
 				</div>
 			</div>
 		</div>

@@ -1,10 +1,6 @@
-import { useEffect, useState } from 'react';
-import {
-	navIdTouchesProjectTree,
-	phaseGroupIdForActiveSession,
-	phaseGroupNavId,
-} from '../buildWorkspaceNavTree';
 import type { Phase, Thread } from '@epci/client';
+import { useEffect, useState } from 'react';
+import { navIdTouchesProjectTree, phaseGroupIdForActiveSession, phaseGroupNavId } from '../buildWorkspaceNavTree';
 
 const WORKSPACE_SECTION_ID = 'section-workspace';
 const PROJECT_SECTION_ID = 'section-project';

@@ -1,4 +1,4 @@
-import { Icon, cn } from '@keska/ui';
+import { cn, Icon } from '@keska/ui';
 
 export function RailSectionHeader({
 	label,
@@ -21,7 +21,10 @@ export function RailSectionHeader({
 			<span className="keska-rail-nav__section-header-label">{label}</span>
 			<Icon
 				aria-hidden
-				className={cn('keska-rail-nav__section-header-chevron', !open && 'keska-rail-nav__section-header-chevron--collapsed')}
+				className={cn(
+					'keska-rail-nav__section-header-chevron',
+					!open && 'keska-rail-nav__section-header-chevron--collapsed',
+				)}
 				name="ChevronDown"
 				size={12}
 				strokeWidth={1.5}

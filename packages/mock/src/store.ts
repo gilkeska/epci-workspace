@@ -1,6 +1,33 @@
+import {
+	type CompanyKindName,
+	type CompanyRecord,
+	FRAME_INSPECTION,
+	FRAME_PROCESS,
+	FRAME_REFINING,
+	type LibraryKindName,
+	type LibraryRecord,
+	type PlanNodeKindName,
+	type PlanNodeRecord,
+	seedCompany,
+	seedLibrary,
+	seedPlanNodes,
+	seedWorkflows,
+	type WorkflowRecord,
+} from './catalogSeed';
 import { seedWorkModules, type WorkModuleName, type WorkModuleRecord, type WorkScopeName } from './workModuleSeed';
 
-export type { WorkModuleName, WorkModuleRecord, WorkScopeName };
+export type {
+	CompanyKindName,
+	CompanyRecord,
+	LibraryKindName,
+	LibraryRecord,
+	PlanNodeKindName,
+	PlanNodeRecord,
+	WorkflowRecord,
+	WorkModuleName,
+	WorkModuleRecord,
+	WorkScopeName,
+};
 
 export type ThreadParentKind = 'unspecified' | 'project' | 'phase';
 
@@ -24,6 +51,7 @@ export type ProjectRecord = {
 	id: string;
 	title: string;
 	body: string;
+	frameAgreementId: string;
 };
 
 export type PhaseRecord = {
@@ -69,10 +97,7 @@ export type WorkspaceStore = {
 	listThreads: (options?: { includeArchived?: boolean }) => ThreadRecord[];
 	listThreadsForParent: (parentKind: Exclude<ThreadParentKind, 'unspecified'>, parentId: string) => ThreadRecord[];
 	getThread: (id: string) => ThreadRecord | undefined;
-	createThread: (
-		title: string,
-		parent: { kind: Exclude<ThreadParentKind, 'unspecified'>; id: string },
-	) => ThreadRecord;
+	createThread: (title: string, parent: { kind: Exclude<ThreadParentKind, 'unspecified'>; id: string }) => ThreadRecord;
 	archiveThread: (id: string) => ThreadRecord;
 	renameThread: (id: string, title: string) => ThreadRecord;
 	listMessages: (threadId: string) => MessageRecord[];
@@ -88,6 +113,13 @@ export type WorkspaceStore = {
 	getGlobalScreen: (id: string) => GlobalScreenRecord | undefined;
 	getWorkModule: (scopeKind: WorkScopeName, scopeId: string, module: WorkModuleName) => WorkModuleRecord;
 	listWorkItems: () => WorkItemRecord[];
+	updateWorkItemStatus: (id: string, status: string) => WorkItemRecord;
+	getMasterPlan: (frameAgreementId: string) => PlanNodeRecord[];
+	getProjectPlan: (scopeKind: WorkScopeName, scopeId: string) => PlanNodeRecord[];
+	listLibraryRecords: (scopeKind: WorkScopeName, scopeId: string, kind: LibraryKindName) => LibraryRecord[];
+	listWorkflows: () => WorkflowRecord[];
+	getWorkflow: (id: string) => WorkflowRecord;
+	listCompanyCatalog: (kind: CompanyKindName) => CompanyRecord[];
 };
 
 export type WorkspaceSeed = {
@@ -99,9 +131,36 @@ export type WorkspaceSeed = {
 	phases: PhaseRecord[];
 	modules: WorkModuleRecord[];
 	workItems: WorkItemRecord[];
+	planNodes: PlanNodeRecord[];
+	library: LibraryRecord[];
+	workflows: WorkflowRecord[];
+	company: CompanyRecord[];
 };
 
 const seededNow = 1_763_000_000_000;
+
+const UNITS = ['Crude', 'Vacuum', 'Reformer', 'FCC', 'Alkylation', 'Coker', 'SRU', 'Amine', 'Hydrogen', 'Flare'];
+const JOBS = [
+	'exchanger pull',
+	'valve overhaul',
+	'pipe replacement',
+	'scaffold',
+	'insulation',
+	'painting',
+	'tray install',
+	'pump alignment',
+];
+
+function moreProjects(frameAgreementId: string, prefix: string): ProjectRecord[] {
+	return UNITS.flatMap((unit, unitIndex) =>
+		JOBS.map((job, jobIndex) => ({
+			id: `project-${prefix}-${unitIndex}-${jobIndex}`,
+			title: `${unit} ${job}`,
+			body: '',
+			frameAgreementId,
+		})),
+	);
+}
 
 export function seedWorkspace(): WorkspaceSeed {
 	return {
@@ -112,14 +171,14 @@ export function seedWorkspace(): WorkspaceSeed {
 				body: 'Your assigned tasks, reviews, and open items across every active project.',
 			},
 			{
-				id: 'global-master-plan',
-				title: 'Master Plan',
-				body: 'Portfolio timeline, milestone gates, and cross-project dependencies.',
+				id: 'global-company-standards',
+				title: 'Company',
+				body: 'Frame agreements, workflow templates, and the company catalogs.',
 			},
 			{
-				id: 'global-company-standards',
-				title: 'Company Standards',
-				body: 'Engineering standards, safety requirements, and template libraries.',
+				id: 'global-master-plan',
+				title: 'Master Plan',
+				body: 'Projects under the selected frame agreement.',
 			},
 		],
 		projects: [
@@ -127,12 +186,35 @@ export function seedWorkspace(): WorkspaceSeed {
 				id: 'project-refinery-ta',
 				title: 'Refinery turnaround',
 				body: 'Turnaround window for the crude unit and shared offsites.\nScope covers blinds, welds, and inspection hold points.',
+				frameAgreementId: FRAME_REFINING,
+			},
+			{
+				id: 'project-offsites',
+				title: 'Offsites upgrade',
+				body: 'Shared offsites: piperack, pumps, and instrument tie-ins.',
+				frameAgreementId: FRAME_REFINING,
+			},
+			{
+				id: 'project-utilities',
+				title: 'Utilities shutdown',
+				body: 'Steam, cooling water, and power during the turnaround.',
+				frameAgreementId: FRAME_REFINING,
 			},
 			{
 				id: 'project-catalyst',
 				title: 'Catalyst changeout',
 				body: 'Catalyst regeneration tie-in and reactor loop mechanical work.',
+				frameAgreementId: FRAME_PROCESS,
 			},
+			{
+				id: 'project-tankfarm',
+				title: 'Tank farm inspection',
+				body: 'Floor, shell, and roof inspection on the tank farm.',
+				frameAgreementId: FRAME_INSPECTION,
+			},
+			...moreProjects(FRAME_REFINING, 'refining'),
+			...moreProjects(FRAME_PROCESS, 'process'),
+			...moreProjects(FRAME_INSPECTION, 'inspection'),
 		],
 		phases: [
 			{
@@ -230,6 +312,10 @@ export function seedWorkspace(): WorkspaceSeed {
 				createdAtUnixMs: seededNow + 1,
 			},
 		],
+		planNodes: seedPlanNodes(),
+		library: seedLibrary(),
+		workflows: seedWorkflows(),
+		company: seedCompany(),
 		modules: seedWorkModules(),
 		workItems: [
 			{
@@ -310,6 +396,71 @@ export function seedWorkspace(): WorkspaceSeed {
 				assigned: false,
 				following: true,
 			},
+			{
+				id: 'work-scaffold',
+				title: 'Piperack scaffold plan',
+				projectTitle: 'Refinery turnaround',
+				priority: 'High',
+				status: 'In progress',
+				startDate: '2026-11-03',
+				endDate: '2026-11-14',
+				createdBy: 'Jonah Hale',
+				assignee: 'Jonah Hale',
+				assigned: true,
+				following: true,
+			},
+			{
+				id: 'work-ndt',
+				title: 'NDT review pack',
+				projectTitle: 'Refinery turnaround',
+				priority: 'Medium',
+				status: 'Pending',
+				startDate: '2026-11-16',
+				endDate: '2026-11-27',
+				createdBy: 'Amira Chen',
+				assignee: 'Amira Chen',
+				assigned: true,
+				following: false,
+			},
+			{
+				id: 'work-trays',
+				title: 'Tray installation sequence',
+				projectTitle: 'Refinery turnaround',
+				priority: 'Medium',
+				status: 'Done',
+				startDate: '2026-10-06',
+				endDate: '2026-10-20',
+				createdBy: 'Priya Nair',
+				assignee: 'Priya Nair',
+				assigned: true,
+				following: false,
+			},
+			{
+				id: 'work-hydro',
+				title: 'Hydrotest pack sign-off',
+				projectTitle: 'Offsites upgrade',
+				priority: 'High',
+				status: 'In progress',
+				startDate: '2026-11-09',
+				endDate: '2026-11-21',
+				createdBy: 'Celio Latorraca',
+				assignee: 'Celio Latorraca',
+				assigned: true,
+				following: true,
+			},
+			{
+				id: 'work-floor',
+				title: 'Tank floor scan',
+				projectTitle: 'Tank farm inspection',
+				priority: 'Low',
+				status: 'Pending',
+				startDate: '2026-11-11',
+				endDate: '2026-11-25',
+				createdBy: 'Amira Chen',
+				assignee: 'Amira Chen',
+				assigned: false,
+				following: true,
+			},
 		],
 	};
 }
@@ -338,6 +489,15 @@ export function createWorkspaceStore(options?: {
 	const phases = new Map<string, PhaseRecord>();
 	const modules = new Map<string, WorkModuleRecord>();
 	const workItems: WorkItemRecord[] = [];
+	const planNodes = (seed?.planNodes ?? []).map((node) => ({ ...node }));
+	const library = (seed?.library ?? []).map((record) => ({ ...record }));
+	const workflows = (seed?.workflows ?? []).map((workflow) => ({
+		...workflow,
+		inputs: workflow.inputs.map((field) => ({ ...field })),
+		conditions: workflow.conditions.map((field) => ({ ...field })),
+		steps: workflow.steps.map((step) => ({ ...step })),
+	}));
+	const company = (seed?.company ?? []).map((record) => ({ ...record }));
 
 	for (const thread of seed?.threads ?? [])
 		threads.set(thread.id, {
@@ -356,6 +516,7 @@ export function createWorkspaceStore(options?: {
 			...moduleRecord,
 			metrics: moduleRecord.metrics.map((metric) => ({ ...metric })),
 			rows: moduleRecord.rows.map((row) => ({ ...row })),
+			objects: (moduleRecord.objects ?? []).map((object) => ({ ...object })),
 		});
 	}
 
@@ -369,10 +530,7 @@ export function createWorkspaceStore(options?: {
 		},
 		listThreadsForParent(parentKind, parentId) {
 			return [...threads.values()]
-				.filter(
-					(thread) =>
-						isActive(thread) && thread.parentKind === parentKind && thread.parentId === parentId,
-				)
+				.filter((thread) => isActive(thread) && thread.parentKind === parentKind && thread.parentId === parentId)
 				.sort(byNewest);
 		},
 		getThread(id) {
@@ -490,15 +648,74 @@ export function createWorkspaceStore(options?: {
 			if (scopeKind === 'phase' && !phases.has(scopeId)) throw new Error(`missing phase ${scopeId}`);
 			if (module === 'diary' && scopeKind === 'phase') throw new Error('diary is project only');
 			const record = modules.get(`${scopeKind}:${scopeId}:${module}`);
-			if (!record) throw new Error(`missing module ${module}`);
+			if (!record) {
+				if (scopeKind === 'project' && projects.has(scopeId)) {
+					return { scopeKind, scopeId, module, description: '', metrics: [], rows: [], objects: [] };
+				}
+				throw new Error(`missing module ${module}`);
+			}
 			return {
 				...record,
 				metrics: record.metrics.map((metric) => ({ ...metric })),
 				rows: record.rows.map((row) => ({ ...row })),
+				objects: record.objects.map((object) => ({ ...object })),
 			};
 		},
 		listWorkItems() {
 			return workItems.map((item) => ({ ...item }));
+		},
+		updateWorkItemStatus(id, status) {
+			const allowed = new Set(['Pending', 'In progress', 'Done']);
+			if (!allowed.has(status)) throw new Error(`invalid work status ${status}`);
+			const item = workItems.find((candidate) => candidate.id === id);
+			if (!item) throw new Error(`missing work item ${id}`);
+			item.status = status;
+			return { ...item };
+		},
+		getMasterPlan(frameAgreementId) {
+			const projectIds = new Set(
+				[...projects.values()]
+					.filter((project) => project.frameAgreementId === frameAgreementId)
+					.map((project) => project.id),
+			);
+			return planNodes.filter((node) => projectIds.has(node.projectId)).map((node) => ({ ...node }));
+		},
+		getProjectPlan(scopeKind, scopeId) {
+			if (scopeKind === 'project' && !projects.has(scopeId)) throw new Error(`missing project ${scopeId}`);
+			if (scopeKind === 'phase' && !phases.has(scopeId)) throw new Error(`missing phase ${scopeId}`);
+			const matched = planNodes.filter((node) =>
+				scopeKind === 'project' ? node.projectId === scopeId : node.phaseId === scopeId,
+			);
+			return matched.map((node) => ({ ...node }));
+		},
+		listLibraryRecords(scopeKind, scopeId, kind) {
+			if (scopeKind === 'project' && !projects.has(scopeId)) throw new Error(`missing project ${scopeId}`);
+			if (scopeKind === 'phase' && !phases.has(scopeId)) throw new Error(`missing phase ${scopeId}`);
+			return library
+				.filter((record) => record.type === kind)
+				.filter((record) => (scopeKind === 'project' ? record.projectId === scopeId : record.phaseId === scopeId))
+				.map((record) => ({ ...record }));
+		},
+		listWorkflows() {
+			return workflows.map((workflow) => ({
+				...workflow,
+				inputs: workflow.inputs.map((field) => ({ ...field })),
+				conditions: workflow.conditions.map((field) => ({ ...field })),
+				steps: workflow.steps.map((step) => ({ ...step })),
+			}));
+		},
+		getWorkflow(id) {
+			const workflow = workflows.find((item) => item.id === id);
+			if (!workflow) throw new Error(`missing workflow ${id}`);
+			return {
+				...workflow,
+				inputs: workflow.inputs.map((field) => ({ ...field })),
+				conditions: workflow.conditions.map((field) => ({ ...field })),
+				steps: workflow.steps.map((step) => ({ ...step })),
+			};
+		},
+		listCompanyCatalog(kind) {
+			return company.filter((record) => record.type === kind).map((record) => ({ ...record }));
 		},
 	};
 }

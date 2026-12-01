@@ -6,18 +6,27 @@ import { connectNodeAdapter } from '@connectrpc/connect-node';
 import {
 	ChatMessageSchema,
 	ChatRole,
+	CompanyCatalogKind,
 	DocumentSchema,
 	DocumentService,
 	GlobalScreenSchema,
+	LibraryKind,
 	MessageService,
 	NavigationService,
 	OverviewKind,
 	OverviewSchema,
 	PhaseSchema,
+	PlanNodeKind,
+	PlanNodeSchema,
+	PlanScheduleSchema,
 	ProjectSchema,
 	ThreadParentKind,
 	ThreadSchema,
 	ThreadService,
+	WorkflowFieldSchema,
+	WorkflowSchema,
+	WorkflowStepSchema,
+	WorkflowSummarySchema,
 	WorkItemSchema,
 	WorkModule,
 	WorkModuleMetricSchema,
@@ -27,14 +36,20 @@ import {
 } from '@epci/proto';
 import {
 	type ChatRoleName,
+	type CompanyKindName,
 	createWorkspaceStore,
 	type DocumentRecord,
+	type LibraryKindName,
 	type MessageRecord,
+	type PlanNodeKindName,
 	type ThreadRecord,
 	type WorkModuleName,
 	type WorkScopeName,
 	type WorkspaceStore,
 } from './store';
+import { toProtoObject } from './wire';
+
+export type { PlanNodeKindName };
 
 function requireBearer(context: HandlerContext): void {
 	const header = context.requestHeader.get('authorization') ?? '';
@@ -126,21 +141,125 @@ function toProtoModule(module: WorkModuleName): WorkModule {
 	}
 }
 
+function schedule(nodes: ReturnType<WorkspaceStore['getMasterPlan']>) {
+	return create(PlanScheduleSchema, {
+		nodes: nodes.map((node) =>
+			create(PlanNodeSchema, {
+				id: node.id,
+				parentId: node.parentId,
+				kind: toPlanKind(node.kind),
+				title: node.title,
+				discipline: node.discipline,
+				assignee: node.assignee,
+				startDate: node.startDate,
+				endDate: node.endDate,
+				plannedHours: node.plannedHours,
+				actualHours: node.actualHours,
+				earnedHours: node.earnedHours,
+				plannedPercent: node.plannedPercent,
+				actualPercent: node.actualPercent,
+				projectId: node.projectId,
+				phaseId: node.phaseId,
+			}),
+		),
+	});
+}
+
+function toPlanKind(kind: PlanNodeKindName): PlanNodeKind {
+	switch (kind) {
+		case 'project':
+			return PlanNodeKind.PLAN_NODE_PROJECT;
+		case 'phase':
+			return PlanNodeKind.PLAN_NODE_PHASE;
+		case 'activity-group':
+			return PlanNodeKind.PLAN_NODE_ACTIVITY_GROUP;
+		case 'activity':
+			return PlanNodeKind.PLAN_NODE_ACTIVITY;
+		case 'task':
+			return PlanNodeKind.PLAN_NODE_TASK;
+		case 'milestone':
+			return PlanNodeKind.PLAN_NODE_MILESTONE;
+		default:
+			return PlanNodeKind.PLAN_NODE_UNSPECIFIED;
+	}
+}
+
+function fromLibraryKind(kind: LibraryKind): LibraryKindName | null {
+	switch (kind) {
+		case LibraryKind.PHASE:
+			return 'phase';
+		case LibraryKind.ACTIVITY_GROUP:
+			return 'activity-group';
+		case LibraryKind.ACTIVITY:
+			return 'activity';
+		case LibraryKind.TASK:
+			return 'task';
+		case LibraryKind.WORKORDER:
+			return 'workorder';
+		case LibraryKind.DELIVERABLE:
+			return 'deliverable';
+		case LibraryKind.MILESTONE:
+			return 'milestone';
+		case LibraryKind.DOCUMENT:
+			return 'document';
+		case LibraryKind.PURCHASE_ORDER:
+			return 'purchase-order';
+		case LibraryKind.PURCHASE_ORDER_ITEM:
+			return 'purchase-order-item';
+		default:
+			return null;
+	}
+}
+
+function fromCompanyKind(kind: CompanyCatalogKind): CompanyKindName | null {
+	switch (kind) {
+		case CompanyCatalogKind.COMPANY_CATALOG_STORAGE:
+			return 'storage';
+		case CompanyCatalogKind.COMPANY_CATALOG_PLANT:
+			return 'plant';
+		case CompanyCatalogKind.COMPANY_CATALOG_FRAME:
+			return 'frame';
+		case CompanyCatalogKind.COMPANY_CATALOG_ASSET:
+			return 'asset';
+		case CompanyCatalogKind.COMPANY_CATALOG_NORM_LIBRARY:
+			return 'norm-library';
+		case CompanyCatalogKind.COMPANY_CATALOG_NORM:
+			return 'norm';
+		case CompanyCatalogKind.COMPANY_CATALOG_WORK_PATTERN:
+			return 'work-pattern';
+		default:
+			return null;
+	}
+}
+
 function toWorkModule(record: ReturnType<WorkspaceStore['getWorkModule']>) {
 	return create(WorkModuleViewSchema, {
 		module: toProtoModule(record.module),
 		description: record.description,
 		metrics: record.metrics.map((metric) => create(WorkModuleMetricSchema, metric)),
 		rows: record.rows.map((row) => create(WorkModuleRowSchema, row)),
+		objects: record.objects.map((object) => toProtoObject(object)),
 	});
 }
 
 function asConnectError(error: unknown): never {
 	const message = error instanceof Error ? error.message : 'workspace request failed';
-	if (message.startsWith('missing thread') || message.startsWith('missing project') || message.startsWith('missing phase')) {
+	if (
+		message.startsWith('missing thread') ||
+		message.startsWith('missing project') ||
+		message.startsWith('missing phase') ||
+		message.startsWith('missing work item')
+	) {
 		throw new ConnectError(message, Code.NotFound);
 	}
-	if (message === 'empty message' || message === 'empty title' || message === 'diary is project only' || message.startsWith('missing module')) {
+	if (
+		message === 'empty message' ||
+		message === 'empty title' ||
+		message === 'diary is project only' ||
+		message.startsWith('missing module') ||
+		message.startsWith('missing workflow') ||
+		message.startsWith('invalid work status')
+	) {
 		throw new ConnectError(message, Code.InvalidArgument);
 	}
 	throw error;
@@ -213,6 +332,7 @@ export function registerWorkspaceRoutes(router: ConnectRouter, store: WorkspaceS
 					create(ProjectSchema, {
 						id: project.id,
 						title: project.title,
+						frameAgreementId: project.frameAgreementId,
 					}),
 				),
 			};
@@ -266,6 +386,84 @@ export function registerWorkspaceRoutes(router: ConnectRouter, store: WorkspaceS
 			requireBearer(context);
 			return {
 				items: store.listWorkItems().map((item) => create(WorkItemSchema, item)),
+			};
+		},
+		updateWorkItemStatus(request, context) {
+			requireBearer(context);
+			if (request.id.trim().length === 0 || request.status.trim().length === 0) {
+				throw new ConnectError('work item required', Code.InvalidArgument);
+			}
+			try {
+				return create(WorkItemSchema, store.updateWorkItemStatus(request.id, request.status));
+			} catch (error) {
+				asConnectError(error);
+			}
+		},
+		getMasterPlan(request, context) {
+			requireBearer(context);
+			return schedule(store.getMasterPlan(request.frameAgreementId));
+		},
+		getProjectPlan(request, context) {
+			requireBearer(context);
+			const scopeKind = fromProtoScope(request.scopeKind);
+			if (!scopeKind || request.id.trim().length === 0) {
+				throw new ConnectError('work module scope required', Code.InvalidArgument);
+			}
+			try {
+				return schedule(store.getProjectPlan(scopeKind, request.id));
+			} catch (error) {
+				asConnectError(error);
+			}
+		},
+		listLibraryRecords(request, context) {
+			requireBearer(context);
+			const scopeKind = fromProtoScope(request.scopeKind);
+			const kind = fromLibraryKind(request.kind);
+			if (!scopeKind || !kind || request.id.trim().length === 0) {
+				throw new ConnectError('library scope required', Code.InvalidArgument);
+			}
+			try {
+				return {
+					objects: store.listLibraryRecords(scopeKind, request.id, kind).map((record) => toProtoObject(record)),
+				};
+			} catch (error) {
+				asConnectError(error);
+			}
+		},
+		listWorkflows(_request, context) {
+			requireBearer(context);
+			return {
+				workflows: store
+					.listWorkflows()
+					.map((workflow) =>
+						create(WorkflowSummarySchema, { id: workflow.id, title: workflow.title, objectType: workflow.objectType }),
+					),
+			};
+		},
+		getWorkflow(request, context) {
+			requireBearer(context);
+			try {
+				const workflow = store.getWorkflow(request.id);
+				return create(WorkflowSchema, {
+					id: workflow.id,
+					title: workflow.title,
+					description: workflow.description,
+					objectType: workflow.objectType,
+					markdown: workflow.markdown,
+					inputs: workflow.inputs.map((field) => create(WorkflowFieldSchema, field)),
+					conditions: workflow.conditions.map((field) => create(WorkflowFieldSchema, field)),
+					steps: workflow.steps.map((step) => create(WorkflowStepSchema, step)),
+				});
+			} catch (error) {
+				asConnectError(error);
+			}
+		},
+		listCompanyCatalog(request, context) {
+			requireBearer(context);
+			const kind = fromCompanyKind(request.kind);
+			if (!kind) throw new ConnectError('company catalog required', Code.InvalidArgument);
+			return {
+				objects: store.listCompanyCatalog(kind).map((record) => toProtoObject(record)),
 			};
 		},
 	};

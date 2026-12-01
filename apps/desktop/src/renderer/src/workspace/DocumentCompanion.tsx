@@ -1,18 +1,19 @@
 import type { Document, WorkspaceClient } from '@epci/client';
 import {
 	Button,
-	KeskaTopBar,
-	KeskaWorkspaceCompanionTrigger,
-	TabStrip,
-	type WorkbenchView,
-	Workbench,
 	createWorkbenchPane,
 	firstWorkbenchPaneId,
+	KeskaTopBar,
+	KeskaWorkspaceCompanionTrigger,
 	listWorkbenchPanes,
 	openWorkbenchView,
+	TabStrip,
+	Workbench,
 	type WorkbenchNode,
+	type WorkbenchView,
 } from '@keska/ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { errorMessage } from './errorMessage';
 
 type DocumentDraftState = Record<string, string | undefined>;
 
@@ -98,7 +99,7 @@ export function DocumentCompanion({
 					);
 				})
 				.catch((error: unknown) => {
-					const message = error instanceof Error ? error.message : 'Failed to load document';
+					const message = errorMessage(error, 'Failed to load document');
 					onActionError(message);
 					setDrafts((current) => (current[documentId] === undefined ? { ...current, [documentId]: '' } : current));
 				})
@@ -141,7 +142,9 @@ export function DocumentCompanion({
 			const active =
 				listWorkbenchPanes(next)
 					.map((pane) => pane.active)
-					.find((id): id is string => Boolean(id)) ?? remaining[0] ?? null;
+					.find((id): id is string => Boolean(id)) ??
+				remaining[0] ??
+				null;
 			onActiveDocumentIdChange(active);
 		},
 		[onActiveDocumentIdChange, onOpenDocumentIdsChange, openDocumentIds],
@@ -161,7 +164,7 @@ export function DocumentCompanion({
 					onActionError(null);
 				})
 				.catch((error: unknown) => {
-					const message = error instanceof Error ? error.message : 'Failed to save document';
+					const message = errorMessage(error, 'Failed to save document');
 					onActionError(message);
 				})
 				.finally(() => {
@@ -174,9 +177,10 @@ export function DocumentCompanion({
 	const activeId = activeDocumentId ?? openDocumentIds[0] ?? '';
 
 	return (
-		<div className="epci-document-companion flex h-full min-h-0 flex-col">
+		<div className="epci-document-companion flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden bg-background text-foreground">
 			<KeskaTopBar
 				className="epci-companion-top-bar"
+				end={<KeskaWorkspaceCompanionTrigger />}
 				start={
 					tabStripItems.length > 0 ? (
 						<TabStrip
@@ -194,9 +198,8 @@ export function DocumentCompanion({
 						<span className="text-sm text-text-secondary">Documents</span>
 					)
 				}
-				end={<KeskaWorkspaceCompanionTrigger />}
 			/>
-			<div className="min-h-0 flex-1">
+			<div className="flex min-h-0 flex-1 flex-col overflow-hidden">
 				<Workbench
 					className="epci-workbench-hide-tab-strip h-full"
 					layout={layout}

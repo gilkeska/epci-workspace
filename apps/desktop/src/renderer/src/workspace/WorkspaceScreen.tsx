@@ -1,7 +1,6 @@
-import type { Document, Overview, Thread, WorkItem, WorkModuleId, WorkModuleView, WorkspaceClient } from '@epci/client';
+import type { Document, Thread, WorkItem, WorkModuleId, WorkModuleView, WorkspaceClient } from '@epci/client';
 import {
 	Callout,
-	ChatContainer,
 	KeskaTopBar,
 	KeskaWorkspaceCompanionTrigger,
 	KeskaWorkspaceNavTrigger,
@@ -9,16 +8,18 @@ import {
 	KeskaWorkspaceSidebarTrigger,
 } from '@keska/ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { FrameSummary } from './AgreementTable';
 import { ContentChromeProvider, ContentChromeSlot, useContentChromeTargets } from './contentChrome';
-import { locationTrail, WorkspaceLocation } from './workspaceLocation';
 import { DocumentCompanion } from './DocumentCompanion';
+import { errorMessage } from './errorMessage';
 import { ModuleSelect } from './ModuleSelect';
-import { MyWorkScreen } from './MyWorkScreen';
-import { StaticScreen } from './StaticScreen';
 import { toTimelineMessage } from './toTimelineMessage';
-import { moduleLabel } from './workModules';
+import { loadsModuleView, WorkspaceBody } from './WorkspaceBody';
 import { WorkspaceSidebar } from './WorkspaceSidebar';
-import { isSessionSelection, type WorkspaceSelection } from './workspaceSelection';
+import { moduleLabel } from './workModules';
+import { WorkspaceLocation } from './workspaceLocation';
+import { INITIAL_ROUTE, routeToSelection, routeTrail, selectionToRoute, type WorkspaceRoute } from './workspaceRoute';
+import type { WorkspaceSelection } from './workspaceSelection';
 
 export type WorkspaceScreenProps = {
 	client: WorkspaceClient;
@@ -33,11 +34,11 @@ export function WorkspaceScreen({ client, sessionLabel, onLogout }: WorkspaceScr
 	const [documents, setDocuments] = useState<Document[]>([]);
 	const [globalScreens, setGlobalScreens] = useState<Awaited<ReturnType<WorkspaceClient['listGlobalScreens']>>>([]);
 	const [projects, setProjects] = useState<Awaited<ReturnType<WorkspaceClient['listProjects']>>>([]);
+	const [frames, setFrames] = useState<FrameSummary[]>([]);
+	const [workflowTitle, setWorkflowTitle] = useState('');
 	const [phases, setPhases] = useState<Awaited<ReturnType<WorkspaceClient['listPhases']>>>([]);
 	const [projectId, setProjectId] = useState<string | null>(null);
-	const [selection, setSelection] = useState<WorkspaceSelection>({ kind: 'global', id: 'global-my-work' });
-	const [overview, setOverview] = useState<Overview | null>(null);
-	const [module, setModule] = useState<WorkModuleId>('overview');
+	const [route, setRoute] = useState<WorkspaceRoute>(INITIAL_ROUTE);
 	const [moduleView, setModuleView] = useState<WorkModuleView | null>(null);
 	const [messages, setMessages] = useState<Awaited<ReturnType<WorkspaceClient['listMessages']>>>([]);
 	const [sending, setSending] = useState(false);
@@ -46,7 +47,9 @@ export function WorkspaceScreen({ client, sessionLabel, onLogout }: WorkspaceScr
 	const [activeDocumentId, setActiveDocumentId] = useState<string | null>(null);
 	const messagesRequestRef = useRef(0);
 
-	const sessionMode = isSessionSelection(selection);
+	const selection = useMemo(() => routeToSelection(route), [route]);
+	const sessionThreadId = route.focus.kind === 'session' ? route.focus.threadId : null;
+	const sessionMode = sessionThreadId !== null;
 
 	const projectTitle = useMemo(() => {
 		if (!projectId) return 'Project';
@@ -69,27 +72,7 @@ export function WorkspaceScreen({ client, sessionLabel, onLogout }: WorkspaceScr
 				if (requestId !== messagesRequestRef.current) {
 					return;
 				}
-				const message = error instanceof Error ? error.message : 'Failed to load messages';
-				setActionError(message);
-			}
-		},
-		[client],
-	);
-
-	const loadOverview = useCallback(
-		async (nextSelection: Exclude<WorkspaceSelection, { kind: 'session'; threadId: string }>) => {
-			try {
-				const target =
-					nextSelection.kind === 'global'
-						? ({ kind: 'global', id: nextSelection.id } as const)
-						: nextSelection.kind === 'project'
-							? ({ kind: 'project', id: nextSelection.id } as const)
-							: ({ kind: 'phase', id: nextSelection.id } as const);
-				const nextOverview = await client.getOverview(target);
-				setOverview(nextOverview);
-				setActionError(null);
-			} catch (error: unknown) {
-				const message = error instanceof Error ? error.message : 'Failed to load overview';
+				const message = errorMessage(error, 'Failed to load messages');
 				setActionError(message);
 			}
 		},
@@ -100,21 +83,37 @@ export function WorkspaceScreen({ client, sessionLabel, onLogout }: WorkspaceScr
 		let cancelled = false;
 		void (async () => {
 			try {
-				const [nextThreads, nextDocuments, nextGlobalScreens, nextProjects, nextWorkItems] = await Promise.all([
-					client.listThreads(),
-					client.listDocuments(),
-					client.listGlobalScreens(),
-					client.listProjects(),
-					client.listWorkItems(),
-				]);
+				const [nextThreads, nextDocuments, nextGlobalScreens, nextProjects, nextWorkItems, nextFrames] =
+					await Promise.all([
+						client.listThreads(),
+						client.listDocuments(),
+						client.listGlobalScreens(),
+						client.listProjects(),
+						client.listWorkItems(),
+						client.listCompanyCatalog('frame'),
+					]);
 				if (cancelled) {
 					return;
 				}
+				const agreements = nextFrames.flatMap((record) =>
+					record.type === 'frame'
+						? [
+								{
+									id: record.id,
+									title: record.title,
+									agreementNumber: record.agreementNumber,
+									startDate: record.startDate,
+									endDate: record.endDate,
+								},
+							]
+						: [],
+				);
 				setThreads(nextThreads);
 				setWorkItems(nextWorkItems);
 				setDocuments(nextDocuments);
 				setGlobalScreens(nextGlobalScreens);
 				setProjects(nextProjects);
+				setFrames(agreements);
 				const defaultProject = nextProjects[0]?.id ?? null;
 				setProjectId((current) => current ?? defaultProject);
 				setActionError(null);
@@ -122,7 +121,7 @@ export function WorkspaceScreen({ client, sessionLabel, onLogout }: WorkspaceScr
 				if (cancelled) {
 					return;
 				}
-				const message = error instanceof Error ? error.message : 'Failed to load workspace';
+				const message = errorMessage(error, 'Failed to load workspace');
 				setActionError(message);
 			}
 		})();
@@ -145,30 +144,40 @@ export function WorkspaceScreen({ client, sessionLabel, onLogout }: WorkspaceScr
 		};
 	}, [client, projectId]);
 
-	const openDocumentKey = sessionMode
-		? (threads.find((thread) => thread.id === selection.threadId)?.documentIds.join('\0') ?? '')
+	const openDocumentKey = sessionThreadId
+		? (threads.find((thread) => thread.id === sessionThreadId)?.documentIds.join('\0') ?? '')
 		: '';
 
 	useEffect(() => {
-		if (sessionMode) {
-			void loadMessagesForThread(selection.threadId);
+		if (sessionThreadId) {
+			void loadMessagesForThread(sessionThreadId);
 			const docIds = openDocumentKey.length > 0 ? openDocumentKey.split('\0') : [];
 			setOpenDocumentIds(docIds);
 			setActiveDocumentId(docIds[0] ?? null);
-			setOverview(null);
 			return;
 		}
 		setMessages([]);
 		setOpenDocumentIds([]);
 		setActiveDocumentId(null);
-		if (selection.kind === 'global' && selection.id !== 'global-my-work') void loadOverview(selection);
-	}, [loadMessagesForThread, loadOverview, openDocumentKey, selection, sessionMode]);
+	}, [loadMessagesForThread, openDocumentKey, sessionThreadId]);
 
-	const workScope = selection.kind === 'project' || selection.kind === 'phase' ? selection : null;
-	const activeModule: WorkModuleId = workScope?.kind === 'phase' && module === 'diary' ? 'overview' : module;
+	const workScope = useMemo(() => {
+		if (route.focus.kind !== 'project') return null;
+		if (route.focus.phaseId) return { kind: 'phase' as const, id: route.focus.phaseId };
+		return { kind: 'project' as const, id: route.focus.id };
+	}, [route]);
+	const agreementTitle = useMemo(() => {
+		const focus = route.focus;
+		if (focus.kind !== 'project') return undefined;
+		const project = projects.find((item) => item.id === focus.id);
+		return frames.find((frame) => frame.id === project?.frameAgreementId)?.title;
+	}, [frames, projects, route]);
+	const requestedModule: WorkModuleId = route.focus.kind === 'project' ? route.focus.module : 'overview';
+	const activeModule: WorkModuleId =
+		workScope?.kind === 'phase' && requestedModule === 'diary' ? 'overview' : requestedModule;
 
 	useEffect(() => {
-		if (!workScope) {
+		if (!workScope || !loadsModuleView(activeModule)) {
 			setModuleView(null);
 			return;
 		}
@@ -183,8 +192,7 @@ export function WorkspaceScreen({ client, sessionLabel, onLogout }: WorkspaceScr
 			})
 			.catch((error: unknown) => {
 				if (cancelled) return;
-				const message = error instanceof Error ? error.message : 'Failed to load module';
-				setActionError(message);
+				setActionError(errorMessage(error, 'Failed to load module'));
 			});
 		return () => {
 			cancelled = true;
@@ -197,12 +205,12 @@ export function WorkspaceScreen({ client, sessionLabel, onLogout }: WorkspaceScr
 				try {
 					const thread = await client.createThread('New session', parent);
 					setThreads((current) => [thread, ...current]);
-					setSelection({ kind: 'session', threadId: thread.id });
+					setRoute({ focus: { kind: 'session', threadId: thread.id } });
 					messagesRequestRef.current += 1;
 					setMessages([]);
 					setActionError(null);
 				} catch (error: unknown) {
-					const message = error instanceof Error ? error.message : 'Failed to create session';
+					const message = errorMessage(error, 'Failed to create session');
 					setActionError(message);
 				}
 			})();
@@ -213,37 +221,62 @@ export function WorkspaceScreen({ client, sessionLabel, onLogout }: WorkspaceScr
 	const handleSendMessage = useCallback(
 		(body: string) => {
 			const trimmed = body.trim();
-			if (!trimmed || !sessionMode || sending) {
+			if (!trimmed || !sessionThreadId || sending) {
 				return;
 			}
 			setSending(true);
 			void client
-				.sendMessage(selection.threadId, trimmed)
+				.sendMessage(sessionThreadId, trimmed)
 				.then((result) => {
 					setMessages((current) => [...current, result.userMessage, result.assistantMessage]);
 					setActionError(null);
 				})
 				.catch((error: unknown) => {
-					const message = error instanceof Error ? error.message : 'Failed to send message';
+					const message = errorMessage(error, 'Failed to send message');
 					setActionError(message);
 				})
 				.finally(() => {
 					setSending(false);
 				});
 		},
-		[client, selection, sending, sessionMode],
+		[client, sending, sessionThreadId],
 	);
+
+	const openRoute = useCallback((next: WorkspaceRoute) => {
+		setRoute(next);
+		if (next.focus.kind === 'project') setProjectId(next.focus.id);
+	}, []);
 
 	const handleProjectChange = useCallback((nextProjectId: string) => {
 		setProjectId(nextProjectId);
-		setSelection({ kind: 'project', id: nextProjectId });
-		setModule('overview');
+		setRoute({ focus: { kind: 'project', id: nextProjectId, module: 'overview' } });
 	}, []);
 
-	const handleSelect = useCallback((next: WorkspaceSelection) => {
-		setSelection(next);
-		if (next.kind !== 'session') setModule('overview');
-	}, []);
+	const handleSelect = useCallback(
+		(next: WorkspaceSelection) => {
+			const nextProjectId = next.kind === 'project' ? next.id : projectId;
+			if (next.kind === 'project') setProjectId(next.id);
+			setRoute(selectionToRoute(next, nextProjectId));
+		},
+		[projectId],
+	);
+
+	const handleMoveWork = useCallback(
+		(id: string, status: string) => {
+			const previous = workItems;
+			setWorkItems((current) => current.map((item) => (item.id === id ? { ...item, status } : item)));
+			void client.updateWorkItemStatus(id, status).then(
+				(updated) => {
+					setWorkItems((current) => current.map((item) => (item.id === id ? updated : item)));
+				},
+				(error: unknown) => {
+					setWorkItems(previous);
+					setActionError(errorMessage(error, 'Failed to move work'));
+				},
+			);
+		},
+		[client, workItems],
+	);
 
 	const handleArchiveSession = useCallback(
 		(threadId: string) => {
@@ -251,9 +284,9 @@ export function WorkspaceScreen({ client, sessionLabel, onLogout }: WorkspaceScr
 				try {
 					await client.archiveThread(threadId);
 					setThreads((current) => current.filter((thread) => thread.id !== threadId));
-					setSelection((current) => {
-						if (current.kind === 'session' && current.threadId === threadId && projectId) {
-							return { kind: 'project', id: projectId };
+					setRoute((current) => {
+						if (current.focus.kind === 'session' && current.focus.threadId === threadId && projectId) {
+							return { focus: { kind: 'project', id: projectId, module: 'overview' } };
 						}
 						return current;
 					});
@@ -261,7 +294,7 @@ export function WorkspaceScreen({ client, sessionLabel, onLogout }: WorkspaceScr
 					setMessages([]);
 					setActionError(null);
 				} catch (error: unknown) {
-					const message = error instanceof Error ? error.message : 'Failed to archive session';
+					const message = errorMessage(error, 'Failed to archive session');
 					setActionError(message);
 				}
 			})();
@@ -288,7 +321,7 @@ export function WorkspaceScreen({ client, sessionLabel, onLogout }: WorkspaceScr
 							current.map((thread) => (thread.id === threadId ? { ...thread, title: restore } : thread)),
 						);
 					}
-					const message = error instanceof Error ? error.message : 'Failed to rename session';
+					const message = errorMessage(error, 'Failed to rename session');
 					setActionError(message);
 				}
 			})();
@@ -298,31 +331,49 @@ export function WorkspaceScreen({ client, sessionLabel, onLogout }: WorkspaceScr
 
 	const handleSignOut = useCallback(() => {
 		void onLogout().catch((error: unknown) => {
-			const message = error instanceof Error ? error.message : 'Sign out failed';
+			const message = errorMessage(error, 'Sign out failed');
 			setActionError(message);
 		});
 	}, [onLogout]);
 
-	const screenTitle =
-		selection.kind === 'global'
-			? (globalScreens.find((screen) => screen.id === selection.id)?.title ?? 'Workspace')
-			: moduleLabel(activeModule);
-	const crumbs = locationTrail({
-		selection,
-		projectId,
-		projectTitle,
-		phases,
-		threads,
-		screenTitle,
-	});
-
+	const focus = route.focus;
+	const activeThread = focus.kind === 'session' ? threads.find((thread) => thread.id === focus.threadId) : undefined;
+	const phaseId =
+		route.focus.kind === 'project'
+			? (route.focus.phaseId ?? null)
+			: activeThread?.parentKind === 'phase'
+				? activeThread.parentId
+				: null;
+	const namedFrameId = route.focus.kind === 'frame' ? route.focus.id : route.origin?.frameId;
+	const crumbs = routeTrail(
+		route,
+		{
+			projectTitle,
+			phaseTitle: phases.find((phase) => phase.id === phaseId)?.title ?? 'Phase',
+			frameTitle: frames.find((frame) => frame.id === namedFrameId)?.title ?? 'Frame agreement',
+			workflowTitle,
+			threadTitle: activeThread?.title ?? 'Session',
+			moduleLabel: moduleLabel(activeModule),
+		},
+		{ projectId, phaseId },
+	);
+	const projectCounts = useMemo(() => {
+		const counts: Record<string, number> = {};
+		for (const project of projects) counts[project.frameAgreementId] = (counts[project.frameAgreementId] ?? 0) + 1;
+		return counts;
+	}, [projects]);
+	const setProjectModule = (next: WorkModuleId) => {
+		setRoute((current) =>
+			current.focus.kind === 'project' ? { ...current, focus: { ...current.focus, module: next } } : current,
+		);
+	};
 	const topBar = (
 		<KeskaTopBar
 			start={
 				<div className="flex min-w-0 items-center gap-2">
 					<KeskaWorkspaceSidebarTrigger />
 					<KeskaWorkspaceNavTrigger />
-					<WorkspaceLocation crumbs={crumbs} onOpen={handleSelect} />
+					<WorkspaceLocation crumbs={crumbs} onOpen={openRoute} />
 					<ContentChromeSlot bind={chrome.bindLeading} />
 				</div>
 			}
@@ -330,26 +381,13 @@ export function WorkspaceScreen({ client, sessionLabel, onLogout }: WorkspaceScr
 				<>
 					<ContentChromeSlot bind={chrome.bindTrailing} />
 					{workScope ? (
-						<ModuleSelect scopeKind={workScope.kind} value={activeModule} onChange={setModule} />
-					) : sessionMode ? (
-						<KeskaWorkspaceCompanionTrigger />
+						<ModuleSelect scopeKind={workScope.kind} value={activeModule} onChange={setProjectModule} />
 					) : null}
+					{sessionMode ? <KeskaWorkspaceCompanionTrigger when="collapsed" /> : null}
 				</>
 			}
 		/>
 	);
-
-	const companionPanel = sessionMode ? (
-		<DocumentCompanion
-			client={client}
-			documents={documents}
-			openDocumentIds={openDocumentIds}
-			activeDocumentId={activeDocumentId}
-			onOpenDocumentIdsChange={setOpenDocumentIds}
-			onActiveDocumentIdChange={setActiveDocumentId}
-			onActionError={(message) => setActionError(message)}
-		/>
-	) : undefined;
 
 	const sidebar =
 		projectId && projects.length > 0 ? (
@@ -358,6 +396,7 @@ export function WorkspaceScreen({ client, sessionLabel, onLogout }: WorkspaceScr
 				projects={projects}
 				phases={phases}
 				threads={threads}
+				workItems={workItems}
 				projectId={projectId}
 				projectTitle={projectTitle}
 				selection={selection}
@@ -376,11 +415,23 @@ export function WorkspaceScreen({ client, sessionLabel, onLogout }: WorkspaceScr
 	return (
 		<ContentChromeProvider leading={chrome.leading} trailing={chrome.trailing}>
 			<KeskaWorkspaceShell
-				className={sessionMode ? 'epci-session-layout' : 'epci-overview-layout'}
+				className={sessionMode ? undefined : 'epci-overview-layout'}
 				sidebarVariant="wide"
 				sidebar={sidebar}
 				topBar={topBar}
-				companionPanel={companionPanel}
+				companionPanel={
+					sessionMode ? (
+						<DocumentCompanion
+							client={client}
+							documents={documents}
+							openDocumentIds={openDocumentIds}
+							activeDocumentId={activeDocumentId}
+							onOpenDocumentIdsChange={setOpenDocumentIds}
+							onActiveDocumentIdChange={setActiveDocumentId}
+							onActionError={(message) => setActionError(message)}
+						/>
+					) : undefined
+				}
 			>
 				<div className="flex h-full min-h-0 flex-col">
 					{actionError ? (
@@ -390,35 +441,26 @@ export function WorkspaceScreen({ client, sessionLabel, onLogout }: WorkspaceScr
 							</Callout>
 						</div>
 					) : null}
-					<div className="min-h-0 flex-1">
-						{sessionMode ? (
-							<div className="epci-chat-column mx-auto h-full min-h-0 w-full max-w-xl">
-								<ChatContainer
-									messages={timelineMessages}
-									showAttachButton={false}
-									showDictationButton={false}
-									emptyStateTitle="Ask about the work in front of you"
-									landingComposer={false}
-									onSendMessage={handleSendMessage}
-								/>
-							</div>
-						) : selection.kind === 'global' && selection.id === 'global-my-work' ? (
-							<MyWorkScreen items={workItems} />
-						) : workScope ? (
-							moduleView ? (
-								<StaticScreen
-									module={moduleView.module}
-									metrics={moduleView.metrics}
-									rows={moduleView.rows}
-								/>
-							) : (
-								<p className="p-6 text-sm text-text-secondary">Loading…</p>
-							)
-						) : overview ? (
-							<StaticScreen description={overview.body} />
-						) : (
-							<p className="p-6 text-sm text-text-secondary">Loading…</p>
-						)}
+					<div className={sessionMode ? 'flex min-h-0 flex-1 flex-col' : 'flex min-h-0 flex-1 flex-col pb-6'}>
+						<WorkspaceBody
+							sessionMode={sessionMode}
+							timelineMessages={timelineMessages}
+							onSendMessage={handleSendMessage}
+							route={route}
+							setRoute={setRoute}
+							openRoute={openRoute}
+							client={client}
+							projects={projects}
+							frames={frames}
+							projectCounts={projectCounts}
+							workItems={workItems}
+							onMoveWork={handleMoveWork}
+							onWorkflowTitle={setWorkflowTitle}
+							workScope={workScope}
+							activeModule={activeModule}
+							moduleView={moduleView}
+							agreementTitle={agreementTitle}
+						/>
 					</div>
 				</div>
 			</KeskaWorkspaceShell>

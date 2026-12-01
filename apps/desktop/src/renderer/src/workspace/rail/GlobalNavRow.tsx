@@ -1,14 +1,17 @@
-import { Icon, cn } from '@keska/ui';
+import { cn, Icon } from '@keska/ui';
 
 export function GlobalNavRow({
 	label,
 	iconName,
 	selected,
+	count,
 	onSelect,
 }: {
 	label: string;
 	iconName: string;
 	selected: boolean;
+	/** Open work assigned to the current user. */
+	count?: number;
 	onSelect: () => void;
 }) {
 	return (
@@ -26,6 +29,7 @@ export function GlobalNavRow({
 					<Icon aria-hidden name={iconName} size={16} strokeWidth={1.5} className="text-current" />
 				</span>
 				<span className="keska-rail-nav__item-label">{label}</span>
+				{count !== undefined ? <span className="keska-rail-nav__item-badge">{count}</span> : null}
 			</button>
 		</div>
 	);

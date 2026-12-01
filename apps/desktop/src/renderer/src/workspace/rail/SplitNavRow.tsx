@@ -1,4 +1,4 @@
-import { Icon, cn } from '@keska/ui';
+import { cn, Icon } from '@keska/ui';
 import type { ReactNode } from 'react';
 import { NavActionButton } from './NavActionButton';
 

@@ -20,6 +20,13 @@ service NavigationService {
   rpc GetOverview(GetOverviewRequest) returns (Overview);
   rpc GetWorkModule(GetWorkModuleRequest) returns (WorkModuleView);
   rpc ListWorkItems(ListWorkItemsRequest) returns (ListWorkItemsResponse);
+  rpc UpdateWorkItemStatus(UpdateWorkItemStatusRequest) returns (WorkItem);
+  rpc GetMasterPlan(GetMasterPlanRequest) returns (PlanSchedule);
+  rpc GetProjectPlan(GetProjectPlanRequest) returns (PlanSchedule);
+  rpc ListLibraryRecords(ListLibraryRecordsRequest) returns (ListLibraryRecordsResponse);
+  rpc ListWorkflows(ListWorkflowsRequest) returns (ListWorkflowsResponse);
+  rpc GetWorkflow(GetWorkflowRequest) returns (Workflow);
+  rpc ListCompanyCatalog(ListCompanyCatalogRequest) returns (ListCompanyCatalogResponse);
 }
 
 service MessageService {
@@ -103,6 +110,7 @@ message ListGlobalScreensResponse {
 message Project {
   string id = 1;
   string title = 2;
+  string frame_agreement_id = 3;
 }
 
 message ListProjectsRequest {}
@@ -171,6 +179,7 @@ message WorkModuleView {
   string description = 2;
   repeated WorkModuleMetric metrics = 3;
   repeated WorkModuleRow rows = 4;
+  repeated WorkObject objects = 5;
 }
 
 message GetWorkModuleRequest {
@@ -197,6 +206,326 @@ message ListWorkItemsRequest {}
 
 message ListWorkItemsResponse {
   repeated WorkItem items = 1;
+}
+
+message UpdateWorkItemStatusRequest {
+  string id = 1;
+  string status = 2;
+}
+
+enum PlanNodeKind {
+  PLAN_NODE_UNSPECIFIED = 0;
+  PLAN_NODE_PROJECT = 1;
+  PLAN_NODE_PHASE = 2;
+  PLAN_NODE_ACTIVITY = 3;
+  PLAN_NODE_TASK = 4;
+  PLAN_NODE_MILESTONE = 5;
+  PLAN_NODE_ACTIVITY_GROUP = 6;
+}
+
+message PlanNode {
+  string id = 1;
+  string parent_id = 2;
+  PlanNodeKind kind = 3;
+  string title = 4;
+  string discipline = 5;
+  string assignee = 6;
+  string start_date = 7;
+  string end_date = 8;
+  double planned_hours = 9;
+  double actual_hours = 10;
+  double earned_hours = 11;
+  double planned_percent = 12;
+  double actual_percent = 13;
+  string project_id = 14;
+  string phase_id = 15;
+}
+
+message PlanSchedule {
+  repeated PlanNode nodes = 1;
+}
+
+message GetMasterPlanRequest {
+  string frame_agreement_id = 1;
+}
+
+message GetProjectPlanRequest {
+  WorkScopeKind scope_kind = 1;
+  string id = 2;
+}
+
+enum LibraryKind {
+  LIBRARY_KIND_UNSPECIFIED = 0;
+  LIBRARY_KIND_PHASE = 1;
+  LIBRARY_KIND_ACTIVITY_GROUP = 2;
+  LIBRARY_KIND_ACTIVITY = 3;
+  LIBRARY_KIND_TASK = 4;
+  LIBRARY_KIND_WORKORDER = 5;
+  LIBRARY_KIND_DELIVERABLE = 6;
+  LIBRARY_KIND_MILESTONE = 7;
+  LIBRARY_KIND_DOCUMENT = 8;
+  LIBRARY_KIND_PURCHASE_ORDER = 9;
+  LIBRARY_KIND_PURCHASE_ORDER_ITEM = 10;
+}
+
+message ListLibraryRecordsRequest {
+  WorkScopeKind scope_kind = 1;
+  string id = 2;
+  LibraryKind kind = 3;
+}
+
+message ListLibraryRecordsResponse {
+  repeated WorkObject objects = 1;
+}
+
+message WorkflowSummary {
+  string id = 1;
+  string title = 2;
+  string object_type = 3;
+}
+
+message WorkflowField {
+  string name = 1;
+  string type = 2;
+  int32 used_by = 3;
+}
+
+message WorkflowStep {
+  string id = 1;
+  string parent_id = 2;
+  string title = 3;
+  string type = 4;
+  string owner = 5;
+  string repeat_for_each = 6;
+  string include_when = 7;
+  string deps = 8;
+}
+
+message Workflow {
+  string id = 1;
+  string title = 2;
+  string description = 3;
+  string object_type = 4;
+  string markdown = 5;
+  repeated WorkflowField inputs = 6;
+  repeated WorkflowField conditions = 7;
+  repeated WorkflowStep steps = 8;
+}
+
+message ListWorkflowsRequest {}
+
+message ListWorkflowsResponse {
+  repeated WorkflowSummary workflows = 1;
+}
+
+message GetWorkflowRequest {
+  string id = 1;
+}
+
+enum CompanyCatalogKind {
+  COMPANY_CATALOG_UNSPECIFIED = 0;
+  COMPANY_CATALOG_STORAGE = 1;
+  COMPANY_CATALOG_PLANT = 2;
+  COMPANY_CATALOG_FRAME = 3;
+  COMPANY_CATALOG_ASSET = 4;
+  COMPANY_CATALOG_NORM_LIBRARY = 5;
+  COMPANY_CATALOG_NORM = 6;
+  COMPANY_CATALOG_WORK_PATTERN = 7;
+}
+
+message ListCompanyCatalogRequest {
+  CompanyCatalogKind kind = 1;
+}
+
+message ListCompanyCatalogResponse {
+  repeated WorkObject objects = 1;
+}
+
+// A work object is one type. The oneof is the type. Screens read that type's fields.
+message WorkObject {
+  string id = 1;
+  string title = 2;
+  string project_id = 3;
+  string phase_id = 4;
+  oneof body {
+    PhaseObject phase = 10;
+    ActivityGroupObject activity_group = 11;
+    ActivityObject activity = 12;
+    TaskObject task = 13;
+    WorkorderObject workorder = 14;
+    DeliverableObject deliverable = 15;
+    MilestoneObject milestone = 16;
+    DocumentObject document = 17;
+    PurchaseOrderObject purchase_order = 18;
+    PurchaseOrderItemObject purchase_order_item = 19;
+    DiaryPostObject diary_post = 20;
+    MaterialObject material = 21;
+    RequisitionObject requisition = 22;
+    EstimateLineObject estimate_line = 23;
+    AttentionObject attention = 24;
+    StorageLocationObject storage = 25;
+    PlantObject plant = 26;
+    FrameAgreementObject frame_agreement = 27;
+    AssetObject asset = 28;
+    NormLibraryObject norm_library = 29;
+    NormObject norm = 30;
+    WorkPatternObject work_pattern = 31;
+  }
+}
+
+message PhaseObject {
+  string project_title = 1;
+  string status = 2;
+  string assignee = 3;
+  string start_date = 4;
+  string end_date = 5;
+  double planned_hours = 6;
+  double progress = 7;
+}
+
+message ActivityGroupObject {
+  string project_title = 1;
+  string status = 2;
+  string priority = 3;
+  string assignee = 4;
+  string discipline = 5;
+  string start_date = 6;
+  string end_date = 7;
+}
+
+message ActivityObject {
+  string project_title = 1;
+  string status = 2;
+  string assignee = 3;
+  string start_date = 4;
+  string end_date = 5;
+  double planned_hours = 6;
+  double progress = 7;
+}
+
+message TaskObject {
+  string project_title = 1;
+  string priority = 2;
+  string assignee = 3;
+  string status = 4;
+  string start_date = 5;
+  string end_date = 6;
+}
+
+message WorkorderObject {
+  string project_title = 1;
+  string status = 2;
+  string assignee = 3;
+  string start_date = 4;
+  string end_date = 5;
+  double planned_hours = 6;
+  double progress = 7;
+}
+
+message DeliverableObject {
+  string project_title = 1;
+  string delivery_type = 2;
+  string status = 3;
+  string assignee = 4;
+  string start_date = 5;
+  string end_date = 6;
+}
+
+message MilestoneObject {
+  string project_title = 1;
+  string end_date = 2;
+  string milestone_type = 3;
+}
+
+message DocumentObject {
+  string doc_id = 1;
+  string status = 2;
+  string project_title = 3;
+}
+
+message PurchaseOrderObject {
+  string po_number = 1;
+  string purchaser = 2;
+  string po_date = 3;
+  string status = 4;
+}
+
+message PurchaseOrderItemObject {
+  string status = 1;
+  double quantity = 2;
+  string unit = 3;
+  string delivery_date = 4;
+}
+
+message DiaryPostObject {
+  string body = 1;
+  string posted_on = 2;
+  string visibility = 3;
+  string author = 4;
+  repeated string related = 5;
+  repeated string tags = 6;
+  int32 comment_count = 7;
+  string file_name = 8;
+  int64 file_size_bytes = 9;
+}
+
+message MaterialObject {
+  double quantity = 1;
+  string unit = 2;
+  string need_date = 3;
+}
+
+message RequisitionObject {
+  string discipline = 1;
+  string stage = 2;
+}
+
+message EstimateLineObject {
+  string discipline = 1;
+  double hours = 2;
+  string status = 3;
+}
+
+message AttentionObject {
+  string note = 1;
+  string status = 2;
+}
+
+message StorageLocationObject {
+  string code = 1;
+  string plant_code = 2;
+}
+
+message PlantObject {
+  string code = 1;
+}
+
+message FrameAgreementObject {
+  string agreement_number = 1;
+  string start_date = 2;
+  string end_date = 3;
+}
+
+message AssetObject {
+  string code = 1;
+  string area = 2;
+  string storage_code = 3;
+}
+
+message NormLibraryObject {
+  string code = 1;
+}
+
+message NormObject {
+  string code = 1;
+  string library_id = 2;
+  double hours_new = 3;
+  double hours_existing = 4;
+}
+
+message WorkPatternObject {
+  double workday_hours = 1;
+  string week_workdays = 2;
 }
 
 message ChatMessage {

@@ -32,10 +32,14 @@ describe('createWorkspaceStore', () => {
 				messages: [],
 				documents: [],
 				globalScreens: [],
-				projects: [{ id: 'project-1', title: 'Project', body: '' }],
+				projects: [{ id: 'project-1', title: 'Project', body: '', frameAgreementId: 'frame-refining' }],
 				phases: [],
 				modules: [],
 				workItems: [],
+				planNodes: [],
+				library: [],
+				workflows: [],
+				company: [],
 			},
 			now: () => 1,
 			createId: () => 'thread-1',
@@ -47,7 +51,7 @@ describe('createWorkspaceStore', () => {
 	});
 
 	it('renames a session and rejects a blank title', () => {
-		let clock = 20;
+		const clock = 20;
 		const store = createWorkspaceStore({ now: () => clock, createId: () => 'unused' });
 		const renamed = store.renameThread('thread-turnaround', '  Isolation review  ');
 		expect(renamed.title).toBe('Isolation review');
@@ -58,7 +62,7 @@ describe('createWorkspaceStore', () => {
 	});
 
 	it('archives a session and hides it from the default thread list', () => {
-		let clock = 100;
+		const clock = 100;
 		const store = createWorkspaceStore({ now: () => clock, createId: () => 'unused' });
 		const archived = store.archiveThread('thread-weld');
 		expect(archived.archivedAtUnixMs).toBe(100);
@@ -80,10 +84,51 @@ describe('createWorkspaceStore', () => {
 		const store = createWorkspaceStore();
 		const plan = store.getWorkModule('project', 'project-refinery-ta', 'plan');
 		expect(plan.rows.map((row) => row.title)).toEqual(['Discovery', 'Planning', 'Execution']);
-		expect(store.listWorkItems().filter((item) => item.assigned).map((item) => item.title)).toContain(
-			'Issue blind list',
+		const refining = store.getMasterPlan('frame-refining').map((node) => node.title);
+		expect(refining).toContain('Refinery turnaround');
+		expect(refining).toContain('Offsites upgrade');
+		expect(refining).not.toContain('Catalyst changeout');
+		expect(store.getMasterPlan('frame-process').map((node) => node.title)).toContain('Catalyst changeout');
+		const planning = store.getProjectPlan('phase', 'phase-planning');
+		expect(planning.map((node) => node.title)).toEqual(
+			expect.arrayContaining([
+				'Planning',
+				'Mechanical isolation',
+				'Issue blind list',
+				'Blind verification',
+				'Spade and spectacle blinds',
+				'Spool fabrication',
+			]),
 		);
+		expect(planning.find((node) => node.title === 'Blind verification')?.parentId).toBe('plan-group-isolation');
+		expect(planning.find((node) => node.title === 'Spool fabrication')?.parentId).toBe('plan-planning');
+		const masterIds = new Set(store.getMasterPlan('frame-refining').map((node) => node.id));
+		expect(planning.every((node) => masterIds.has(node.id))).toBe(true);
+		expect(store.listLibraryRecords('project', 'project-refinery-ta', 'phase').map((row) => row.title)).toContain(
+			'Planning',
+		);
+		expect(store.getWorkflow('wf-procurement').title).toBe('KR - Procurement Package');
+		expect(store.listCompanyCatalog('storage').flatMap((row) => (row.type === 'storage' ? [row.code] : []))).toContain(
+			'MP2H',
+		);
+		expect(
+			store
+				.listWorkItems()
+				.filter((item) => item.assigned)
+				.map((item) => item.title),
+		).toContain('Issue blind list');
+		const moved = store.listWorkItems().find((item) => item.title === 'Issue blind list');
+		expect(moved).toBeTruthy();
+		expect(store.updateWorkItemStatus(moved?.id ?? '', 'Done').status).toBe('Done');
+		expect(() => store.updateWorkItemStatus('missing', 'Done')).toThrow(/missing work item/);
 		expect(store.getWorkModule('phase', 'phase-planning', 'library').rows).toHaveLength(2);
+		const diary = store.getWorkModule('project', 'project-refinery-ta', 'diary');
+		expect(diary.objects.find((object) => object.id === 'diary-scaffold')).toMatchObject({
+			type: 'diary-post',
+			author: 'Jonah Hale',
+			postedOn: '2026-04-16',
+			fileName: 'piperack-access.pdf',
+		});
 		expect(() => store.getWorkModule('phase', 'phase-planning', 'diary')).toThrow(/diary is project only/);
 		expect(() => store.getWorkModule('project', 'missing', 'overview')).toThrow(/missing project/);
 	});

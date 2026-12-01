@@ -20,7 +20,11 @@
     "@epci/client": "workspace:*",
     "@epci/mock": "workspace:*",
     "@keska/auth-core": "7.5.12",
+    "@keska/canvas": "file:/Users/gilbm/Documents/Kesk2/platform/node_modules/@keska/canvas",
     "@keska/ui": "6.5.0",
+    "canvaskit-wasm": "^0.38.0",
+    "date-fns": "^3.0.0",
+    "eventemitter3": "^5.0.4",
     "react": "~19.2.0",
     "react-dom": "~19.2.0",
     "react-router": "^7.9.4"

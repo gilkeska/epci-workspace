@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file keska/epci/workspace/v1/workspace.proto.
  */
 export const file_keska_epci_workspace_v1_workspace: GenFile = /*@__PURE__*/
-  fileDesc("CidrZXNrYS9lcGNpL3dvcmtzcGFjZS92MS93b3Jrc3BhY2UucHJvdG8SF2tlc2thLmVwY2kud29ya3NwYWNlLnYxIsUBCgZUaHJlYWQSCgoCaWQYASABKAkSDQoFdGl0bGUYAiABKAkSGgoSdXBkYXRlZF9hdF91bml4X21zGAMgASgDEhQKDGRvY3VtZW50X2lkcxgEIAMoCRI+CgtwYXJlbnRfa2luZBgFIAEoDjIpLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLlRocmVhZFBhcmVudEtpbmQSEQoJcGFyZW50X2lkGAYgASgJEhsKE2FyY2hpdmVkX2F0X3VuaXhfbXMYByABKAMiLgoSTGlzdFRocmVhZHNSZXF1ZXN0EhgKEGluY2x1ZGVfYXJjaGl2ZWQYASABKAgiRwoTTGlzdFRocmVhZHNSZXNwb25zZRIwCgd0aHJlYWRzGAEgAygLMh8ua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuVGhyZWFkIh4KEEdldFRocmVhZFJlcXVlc3QSCgoCaWQYASABKAkidwoTQ3JlYXRlVGhyZWFkUmVxdWVzdBINCgV0aXRsZRgBIAEoCRI+CgtwYXJlbnRfa2luZBgCIAEoDjIpLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLlRocmVhZFBhcmVudEtpbmQSEQoJcGFyZW50X2lkGAMgASgJIiIKFEFyY2hpdmVUaHJlYWRSZXF1ZXN0EgoKAmlkGAEgASgJIjAKE1JlbmFtZVRocmVhZFJlcXVlc3QSCgoCaWQYASABKAkSDQoFdGl0bGUYAiABKAkiKQoMR2xvYmFsU2NyZWVuEgoKAmlkGAEgASgJEg0KBXRpdGxlGAIgASgJIhoKGExpc3RHbG9iYWxTY3JlZW5zUmVxdWVzdCJTChlMaXN0R2xvYmFsU2NyZWVuc1Jlc3BvbnNlEjYKB3NjcmVlbnMYASADKAsyJS5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5HbG9iYWxTY3JlZW4iJAoHUHJvamVjdBIKCgJpZBgBIAEoCRINCgV0aXRsZRgCIAEoCSIVChNMaXN0UHJvamVjdHNSZXF1ZXN0IkoKFExpc3RQcm9qZWN0c1Jlc3BvbnNlEjIKCHByb2plY3RzGAEgAygLMiAua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuUHJvamVjdCJKCgVQaGFzZRIKCgJpZBgBIAEoCRISCgpwcm9qZWN0X2lkGAIgASgJEg0KBXRpdGxlGAMgASgJEhIKCnNvcnRfb3JkZXIYBCABKAUiJwoRTGlzdFBoYXNlc1JlcXVlc3QSEgoKcHJvamVjdF9pZBgBIAEoCSJEChJMaXN0UGhhc2VzUmVzcG9uc2USLgoGcGhhc2VzGAEgAygLMh4ua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuUGhhc2UiMwoIT3ZlcnZpZXcSCgoCaWQYASABKAkSDQoFdGl0bGUYAiABKAkSDAoEYm9keRgDIAEoCSJVChJHZXRPdmVydmlld1JlcXVlc3QSMwoEa2luZBgBIAEoDjIlLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLk92ZXJ2aWV3S2luZBIKCgJpZBgCIAEoCSI+ChBXb3JrTW9kdWxlTWV0cmljEg0KBWxhYmVsGAEgASgJEg0KBXZhbHVlGAIgASgJEgwKBGhpbnQYAyABKAkiSgoNV29ya01vZHVsZVJvdxIKCgJpZBgBIAEoCRINCgV0aXRsZRgCIAEoCRIOCgZkZXRhaWwYAyABKAkSDgoGc3RhdHVzGAQgASgJIswBCg5Xb3JrTW9kdWxlVmlldxIzCgZtb2R1bGUYASABKA4yIy5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5Xb3JrTW9kdWxlEhMKC2Rlc2NyaXB0aW9uGAIgASgJEjoKB21ldHJpY3MYAyADKAsyKS5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5Xb3JrTW9kdWxlTWV0cmljEjQKBHJvd3MYBCADKAsyJi5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5Xb3JrTW9kdWxlUm93IpMBChRHZXRXb3JrTW9kdWxlUmVxdWVzdBI6CgpzY29wZV9raW5kGAEgASgOMiYua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuV29ya1Njb3BlS2luZBIKCgJpZBgCIAEoCRIzCgZtb2R1bGUYAyABKA4yIy5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5Xb3JrTW9kdWxlIs8BCghXb3JrSXRlbRIKCgJpZBgBIAEoCRINCgV0aXRsZRgCIAEoCRIVCg1wcm9qZWN0X3RpdGxlGAMgASgJEhAKCHByaW9yaXR5GAQgASgJEg4KBnN0YXR1cxgFIAEoCRISCgpzdGFydF9kYXRlGAYgASgJEhAKCGVuZF9kYXRlGAcgASgJEhIKCmNyZWF0ZWRfYnkYCCABKAkSEAoIYXNzaWduZWUYCSABKAkSEAoIYXNzaWduZWQYCiABKAgSEQoJZm9sbG93aW5nGAsgASgIIhYKFExpc3RXb3JrSXRlbXNSZXF1ZXN0IkkKFUxpc3RXb3JrSXRlbXNSZXNwb25zZRIwCgVpdGVtcxgBIAMoCzIhLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLldvcmtJdGVtIocBCgtDaGF0TWVzc2FnZRIKCgJpZBgBIAEoCRIRCgl0aHJlYWRfaWQYAiABKAkSLwoEcm9sZRgDIAEoDjIhLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLkNoYXRSb2xlEgwKBGJvZHkYBCABKAkSGgoSY3JlYXRlZF9hdF91bml4X21zGAUgASgDIigKE0xpc3RNZXNzYWdlc1JlcXVlc3QSEQoJdGhyZWFkX2lkGAEgASgJIk4KFExpc3RNZXNzYWdlc1Jlc3BvbnNlEjYKCG1lc3NhZ2VzGAEgAygLMiQua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuQ2hhdE1lc3NhZ2UiNQoSU2VuZE1lc3NhZ2VSZXF1ZXN0EhEKCXRocmVhZF9pZBgBIAEoCRIMCgRib2R5GAIgASgJIpIBChNTZW5kTWVzc2FnZVJlc3BvbnNlEjoKDHVzZXJfbWVzc2FnZRgBIAEoCzIkLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLkNoYXRNZXNzYWdlEj8KEWFzc2lzdGFudF9tZXNzYWdlGAIgASgLMiQua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuQ2hhdE1lc3NhZ2UiTwoIRG9jdW1lbnQSCgoCaWQYASABKAkSDQoFdGl0bGUYAiABKAkSDAoEYm9keRgDIAEoCRIaChJ1cGRhdGVkX2F0X3VuaXhfbXMYBCABKAMiFgoUTGlzdERvY3VtZW50c1JlcXVlc3QiTQoVTGlzdERvY3VtZW50c1Jlc3BvbnNlEjQKCWRvY3VtZW50cxgBIAMoCzIhLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLkRvY3VtZW50IiAKEkdldERvY3VtZW50UmVxdWVzdBIKCgJpZBgBIAEoCSIxChVVcGRhdGVEb2N1bWVudFJlcXVlc3QSCgoCaWQYASABKAkSDAoEYm9keRgCIAEoCSpSCghDaGF0Um9sZRIZChVDSEFUX1JPTEVfVU5TUEVDSUZJRUQQABISCg5DSEFUX1JPTEVfVVNFUhABEhcKE0NIQVRfUk9MRV9BU1NJU1RBTlQQAiplChBUaHJlYWRQYXJlbnRLaW5kEh0KGVRIUkVBRF9QQVJFTlRfVU5TUEVDSUZJRUQQABIZChVUSFJFQURfUEFSRU5UX1BST0pFQ1QQARIXChNUSFJFQURfUEFSRU5UX1BIQVNFEAIqZwoMT3ZlcnZpZXdLaW5kEhgKFE9WRVJWSUVXX1VOU1BFQ0lGSUVEEAASEwoPT1ZFUlZJRVdfR0xPQkFMEAESFAoQT1ZFUlZJRVdfUFJPSkVDVBACEhIKDk9WRVJWSUVXX1BIQVNFEAMqWQoNV29ya1Njb3BlS2luZBIaChZXT1JLX1NDT1BFX1VOU1BFQ0lGSUVEEAASFgoSV09SS19TQ09QRV9QUk9KRUNUEAESFAoQV09SS19TQ09QRV9QSEFTRRACKsIBCgpXb3JrTW9kdWxlEhsKF1dPUktfTU9EVUxFX1VOU1BFQ0lGSUVEEAASGAoUV09SS19NT0RVTEVfT1ZFUlZJRVcQARIUChBXT1JLX01PRFVMRV9QTEFOEAISFwoTV09SS19NT0RVTEVfTElCUkFSWRADEhUKEVdPUktfTU9EVUxFX0RJQVJZEAQSGwoXV09SS19NT0RVTEVfUFJPQ1VSRU1FTlQQBRIaChZXT1JLX01PRFVMRV9FU1RJTUFUSU9OEAYy8QMKDVRocmVhZFNlcnZpY2USaAoLTGlzdFRocmVhZHMSKy5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5MaXN0VGhyZWFkc1JlcXVlc3QaLC5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5MaXN0VGhyZWFkc1Jlc3BvbnNlElcKCUdldFRocmVhZBIpLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLkdldFRocmVhZFJlcXVlc3QaHy5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5UaHJlYWQSXQoMQ3JlYXRlVGhyZWFkEiwua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuQ3JlYXRlVGhyZWFkUmVxdWVzdBofLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLlRocmVhZBJfCg1BcmNoaXZlVGhyZWFkEi0ua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuQXJjaGl2ZVRocmVhZFJlcXVlc3QaHy5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5UaHJlYWQSXQoMUmVuYW1lVGhyZWFkEiwua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuUmVuYW1lVGhyZWFkUmVxdWVzdBofLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLlRocmVhZDKbBQoRTmF2aWdhdGlvblNlcnZpY2USegoRTGlzdEdsb2JhbFNjcmVlbnMSMS5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5MaXN0R2xvYmFsU2NyZWVuc1JlcXVlc3QaMi5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5MaXN0R2xvYmFsU2NyZWVuc1Jlc3BvbnNlEmsKDExpc3RQcm9qZWN0cxIsLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLkxpc3RQcm9qZWN0c1JlcXVlc3QaLS5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5MaXN0UHJvamVjdHNSZXNwb25zZRJlCgpMaXN0UGhhc2VzEioua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuTGlzdFBoYXNlc1JlcXVlc3QaKy5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5MaXN0UGhhc2VzUmVzcG9uc2USXQoLR2V0T3ZlcnZpZXcSKy5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5HZXRPdmVydmlld1JlcXVlc3QaIS5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5PdmVydmlldxJnCg1HZXRXb3JrTW9kdWxlEi0ua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuR2V0V29ya01vZHVsZVJlcXVlc3QaJy5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5Xb3JrTW9kdWxlVmlldxJuCg1MaXN0V29ya0l0ZW1zEi0ua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuTGlzdFdvcmtJdGVtc1JlcXVlc3QaLi5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5MaXN0V29ya0l0ZW1zUmVzcG9uc2Uy5wEKDk1lc3NhZ2VTZXJ2aWNlEmsKDExpc3RNZXNzYWdlcxIsLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLkxpc3RNZXNzYWdlc1JlcXVlc3QaLS5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5MaXN0TWVzc2FnZXNSZXNwb25zZRJoCgtTZW5kTWVzc2FnZRIrLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLlNlbmRNZXNzYWdlUmVxdWVzdBosLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLlNlbmRNZXNzYWdlUmVzcG9uc2UyxQIKD0RvY3VtZW50U2VydmljZRJuCg1MaXN0RG9jdW1lbnRzEi0ua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuTGlzdERvY3VtZW50c1JlcXVlc3QaLi5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5MaXN0RG9jdW1lbnRzUmVzcG9uc2USXQoLR2V0RG9jdW1lbnQSKy5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5HZXREb2N1bWVudFJlcXVlc3QaIS5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5Eb2N1bWVudBJjCg5VcGRhdGVEb2N1bWVudBIuLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLlVwZGF0ZURvY3VtZW50UmVxdWVzdBohLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLkRvY3VtZW50YgZwcm90bzM");
+  fileDesc("CidrZXNrYS9lcGNpL3dvcmtzcGFjZS92MS93b3Jrc3BhY2UucHJvdG8SF2tlc2thLmVwY2kud29ya3NwYWNlLnYxIsUBCgZUaHJlYWQSCgoCaWQYASABKAkSDQoFdGl0bGUYAiABKAkSGgoSdXBkYXRlZF9hdF91bml4X21zGAMgASgDEhQKDGRvY3VtZW50X2lkcxgEIAMoCRI+CgtwYXJlbnRfa2luZBgFIAEoDjIpLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLlRocmVhZFBhcmVudEtpbmQSEQoJcGFyZW50X2lkGAYgASgJEhsKE2FyY2hpdmVkX2F0X3VuaXhfbXMYByABKAMiLgoSTGlzdFRocmVhZHNSZXF1ZXN0EhgKEGluY2x1ZGVfYXJjaGl2ZWQYASABKAgiRwoTTGlzdFRocmVhZHNSZXNwb25zZRIwCgd0aHJlYWRzGAEgAygLMh8ua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuVGhyZWFkIh4KEEdldFRocmVhZFJlcXVlc3QSCgoCaWQYASABKAkidwoTQ3JlYXRlVGhyZWFkUmVxdWVzdBINCgV0aXRsZRgBIAEoCRI+CgtwYXJlbnRfa2luZBgCIAEoDjIpLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLlRocmVhZFBhcmVudEtpbmQSEQoJcGFyZW50X2lkGAMgASgJIiIKFEFyY2hpdmVUaHJlYWRSZXF1ZXN0EgoKAmlkGAEgASgJIjAKE1JlbmFtZVRocmVhZFJlcXVlc3QSCgoCaWQYASABKAkSDQoFdGl0bGUYAiABKAkiKQoMR2xvYmFsU2NyZWVuEgoKAmlkGAEgASgJEg0KBXRpdGxlGAIgASgJIhoKGExpc3RHbG9iYWxTY3JlZW5zUmVxdWVzdCJTChlMaXN0R2xvYmFsU2NyZWVuc1Jlc3BvbnNlEjYKB3NjcmVlbnMYASADKAsyJS5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5HbG9iYWxTY3JlZW4iQAoHUHJvamVjdBIKCgJpZBgBIAEoCRINCgV0aXRsZRgCIAEoCRIaChJmcmFtZV9hZ3JlZW1lbnRfaWQYAyABKAkiFQoTTGlzdFByb2plY3RzUmVxdWVzdCJKChRMaXN0UHJvamVjdHNSZXNwb25zZRIyCghwcm9qZWN0cxgBIAMoCzIgLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLlByb2plY3QiSgoFUGhhc2USCgoCaWQYASABKAkSEgoKcHJvamVjdF9pZBgCIAEoCRINCgV0aXRsZRgDIAEoCRISCgpzb3J0X29yZGVyGAQgASgFIicKEUxpc3RQaGFzZXNSZXF1ZXN0EhIKCnByb2plY3RfaWQYASABKAkiRAoSTGlzdFBoYXNlc1Jlc3BvbnNlEi4KBnBoYXNlcxgBIAMoCzIeLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLlBoYXNlIjMKCE92ZXJ2aWV3EgoKAmlkGAEgASgJEg0KBXRpdGxlGAIgASgJEgwKBGJvZHkYAyABKAkiVQoSR2V0T3ZlcnZpZXdSZXF1ZXN0EjMKBGtpbmQYASABKA4yJS5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5PdmVydmlld0tpbmQSCgoCaWQYAiABKAkiPgoQV29ya01vZHVsZU1ldHJpYxINCgVsYWJlbBgBIAEoCRINCgV2YWx1ZRgCIAEoCRIMCgRoaW50GAMgASgJIkoKDVdvcmtNb2R1bGVSb3cSCgoCaWQYASABKAkSDQoFdGl0bGUYAiABKAkSDgoGZGV0YWlsGAMgASgJEg4KBnN0YXR1cxgEIAEoCSKCAgoOV29ya01vZHVsZVZpZXcSMwoGbW9kdWxlGAEgASgOMiMua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuV29ya01vZHVsZRITCgtkZXNjcmlwdGlvbhgCIAEoCRI6CgdtZXRyaWNzGAMgAygLMikua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuV29ya01vZHVsZU1ldHJpYxI0CgRyb3dzGAQgAygLMiYua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuV29ya01vZHVsZVJvdxI0CgdvYmplY3RzGAUgAygLMiMua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuV29ya09iamVjdCKTAQoUR2V0V29ya01vZHVsZVJlcXVlc3QSOgoKc2NvcGVfa2luZBgBIAEoDjImLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLldvcmtTY29wZUtpbmQSCgoCaWQYAiABKAkSMwoGbW9kdWxlGAMgASgOMiMua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuV29ya01vZHVsZSLPAQoIV29ya0l0ZW0SCgoCaWQYASABKAkSDQoFdGl0bGUYAiABKAkSFQoNcHJvamVjdF90aXRsZRgDIAEoCRIQCghwcmlvcml0eRgEIAEoCRIOCgZzdGF0dXMYBSABKAkSEgoKc3RhcnRfZGF0ZRgGIAEoCRIQCghlbmRfZGF0ZRgHIAEoCRISCgpjcmVhdGVkX2J5GAggASgJEhAKCGFzc2lnbmVlGAkgASgJEhAKCGFzc2lnbmVkGAogASgIEhEKCWZvbGxvd2luZxgLIAEoCCIWChRMaXN0V29ya0l0ZW1zUmVxdWVzdCJJChVMaXN0V29ya0l0ZW1zUmVzcG9uc2USMAoFaXRlbXMYASADKAsyIS5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5Xb3JrSXRlbSI5ChtVcGRhdGVXb3JrSXRlbVN0YXR1c1JlcXVlc3QSCgoCaWQYASABKAkSDgoGc3RhdHVzGAIgASgJItMCCghQbGFuTm9kZRIKCgJpZBgBIAEoCRIRCglwYXJlbnRfaWQYAiABKAkSMwoEa2luZBgDIAEoDjIlLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLlBsYW5Ob2RlS2luZBINCgV0aXRsZRgEIAEoCRISCgpkaXNjaXBsaW5lGAUgASgJEhAKCGFzc2lnbmVlGAYgASgJEhIKCnN0YXJ0X2RhdGUYByABKAkSEAoIZW5kX2RhdGUYCCABKAkSFQoNcGxhbm5lZF9ob3VycxgJIAEoARIUCgxhY3R1YWxfaG91cnMYCiABKAESFAoMZWFybmVkX2hvdXJzGAsgASgBEhcKD3BsYW5uZWRfcGVyY2VudBgMIAEoARIWCg5hY3R1YWxfcGVyY2VudBgNIAEoARISCgpwcm9qZWN0X2lkGA4gASgJEhAKCHBoYXNlX2lkGA8gASgJIkAKDFBsYW5TY2hlZHVsZRIwCgVub2RlcxgBIAMoCzIhLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLlBsYW5Ob2RlIjIKFEdldE1hc3RlclBsYW5SZXF1ZXN0EhoKEmZyYW1lX2FncmVlbWVudF9pZBgBIAEoCSJfChVHZXRQcm9qZWN0UGxhblJlcXVlc3QSOgoKc2NvcGVfa2luZBgBIAEoDjImLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLldvcmtTY29wZUtpbmQSCgoCaWQYAiABKAkilwEKGUxpc3RMaWJyYXJ5UmVjb3Jkc1JlcXVlc3QSOgoKc2NvcGVfa2luZBgBIAEoDjImLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLldvcmtTY29wZUtpbmQSCgoCaWQYAiABKAkSMgoEa2luZBgDIAEoDjIkLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLkxpYnJhcnlLaW5kIlIKGkxpc3RMaWJyYXJ5UmVjb3Jkc1Jlc3BvbnNlEjQKB29iamVjdHMYASADKAsyIy5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5Xb3JrT2JqZWN0IkEKD1dvcmtmbG93U3VtbWFyeRIKCgJpZBgBIAEoCRINCgV0aXRsZRgCIAEoCRITCgtvYmplY3RfdHlwZRgDIAEoCSI8Cg1Xb3JrZmxvd0ZpZWxkEgwKBG5hbWUYASABKAkSDAoEdHlwZRgCIAEoCRIPCgd1c2VkX2J5GAMgASgFIpYBCgxXb3JrZmxvd1N0ZXASCgoCaWQYASABKAkSEQoJcGFyZW50X2lkGAIgASgJEg0KBXRpdGxlGAMgASgJEgwKBHR5cGUYBCABKAkSDQoFb3duZXIYBSABKAkSFwoPcmVwZWF0X2Zvcl9lYWNoGAYgASgJEhQKDGluY2x1ZGVfd2hlbhgHIAEoCRIMCgRkZXBzGAggASgJIosCCghXb3JrZmxvdxIKCgJpZBgBIAEoCRINCgV0aXRsZRgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCRITCgtvYmplY3RfdHlwZRgEIAEoCRIQCghtYXJrZG93bhgFIAEoCRI2CgZpbnB1dHMYBiADKAsyJi5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5Xb3JrZmxvd0ZpZWxkEjoKCmNvbmRpdGlvbnMYByADKAsyJi5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5Xb3JrZmxvd0ZpZWxkEjQKBXN0ZXBzGAggAygLMiUua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuV29ya2Zsb3dTdGVwIhYKFExpc3RXb3JrZmxvd3NSZXF1ZXN0IlQKFUxpc3RXb3JrZmxvd3NSZXNwb25zZRI7Cgl3b3JrZmxvd3MYASADKAsyKC5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5Xb3JrZmxvd1N1bW1hcnkiIAoSR2V0V29ya2Zsb3dSZXF1ZXN0EgoKAmlkGAEgASgJIlYKGUxpc3RDb21wYW55Q2F0YWxvZ1JlcXVlc3QSOQoEa2luZBgBIAEoDjIrLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLkNvbXBhbnlDYXRhbG9nS2luZCJSChpMaXN0Q29tcGFueUNhdGFsb2dSZXNwb25zZRI0CgdvYmplY3RzGAEgAygLMiMua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuV29ya09iamVjdCLaCwoKV29ya09iamVjdBIKCgJpZBgBIAEoCRINCgV0aXRsZRgCIAEoCRISCgpwcm9qZWN0X2lkGAMgASgJEhAKCHBoYXNlX2lkGAQgASgJEjUKBXBoYXNlGAogASgLMiQua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuUGhhc2VPYmplY3RIABJGCg5hY3Rpdml0eV9ncm91cBgLIAEoCzIsLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLkFjdGl2aXR5R3JvdXBPYmplY3RIABI7CghhY3Rpdml0eRgMIAEoCzInLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLkFjdGl2aXR5T2JqZWN0SAASMwoEdGFzaxgNIAEoCzIjLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLlRhc2tPYmplY3RIABI9Cgl3b3Jrb3JkZXIYDiABKAsyKC5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5Xb3Jrb3JkZXJPYmplY3RIABJBCgtkZWxpdmVyYWJsZRgPIAEoCzIqLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLkRlbGl2ZXJhYmxlT2JqZWN0SAASPQoJbWlsZXN0b25lGBAgASgLMigua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuTWlsZXN0b25lT2JqZWN0SAASOwoIZG9jdW1lbnQYESABKAsyJy5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5Eb2N1bWVudE9iamVjdEgAEkYKDnB1cmNoYXNlX29yZGVyGBIgASgLMiwua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuUHVyY2hhc2VPcmRlck9iamVjdEgAEk8KE3B1cmNoYXNlX29yZGVyX2l0ZW0YEyABKAsyMC5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5QdXJjaGFzZU9yZGVySXRlbU9iamVjdEgAEj4KCmRpYXJ5X3Bvc3QYFCABKAsyKC5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5EaWFyeVBvc3RPYmplY3RIABI7CghtYXRlcmlhbBgVIAEoCzInLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLk1hdGVyaWFsT2JqZWN0SAASQQoLcmVxdWlzaXRpb24YFiABKAsyKi5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5SZXF1aXNpdGlvbk9iamVjdEgAEkQKDWVzdGltYXRlX2xpbmUYFyABKAsyKy5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5Fc3RpbWF0ZUxpbmVPYmplY3RIABI9CglhdHRlbnRpb24YGCABKAsyKC5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5BdHRlbnRpb25PYmplY3RIABJBCgdzdG9yYWdlGBkgASgLMi4ua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuU3RvcmFnZUxvY2F0aW9uT2JqZWN0SAASNQoFcGxhbnQYGiABKAsyJC5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5QbGFudE9iamVjdEgAEkgKD2ZyYW1lX2FncmVlbWVudBgbIAEoCzItLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLkZyYW1lQWdyZWVtZW50T2JqZWN0SAASNQoFYXNzZXQYHCABKAsyJC5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5Bc3NldE9iamVjdEgAEkIKDG5vcm1fbGlicmFyeRgdIAEoCzIqLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLk5vcm1MaWJyYXJ5T2JqZWN0SAASMwoEbm9ybRgeIAEoCzIjLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLk5vcm1PYmplY3RIABJCCgx3b3JrX3BhdHRlcm4YHyABKAsyKi5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5Xb3JrUGF0dGVybk9iamVjdEgAQgYKBGJvZHkilQEKC1BoYXNlT2JqZWN0EhUKDXByb2plY3RfdGl0bGUYASABKAkSDgoGc3RhdHVzGAIgASgJEhAKCGFzc2lnbmVlGAMgASgJEhIKCnN0YXJ0X2RhdGUYBCABKAkSEAoIZW5kX2RhdGUYBSABKAkSFQoNcGxhbm5lZF9ob3VycxgGIAEoARIQCghwcm9ncmVzcxgHIAEoASKaAQoTQWN0aXZpdHlHcm91cE9iamVjdBIVCg1wcm9qZWN0X3RpdGxlGAEgASgJEg4KBnN0YXR1cxgCIAEoCRIQCghwcmlvcml0eRgDIAEoCRIQCghhc3NpZ25lZRgEIAEoCRISCgpkaXNjaXBsaW5lGAUgASgJEhIKCnN0YXJ0X2RhdGUYBiABKAkSEAoIZW5kX2RhdGUYByABKAkimAEKDkFjdGl2aXR5T2JqZWN0EhUKDXByb2plY3RfdGl0bGUYASABKAkSDgoGc3RhdHVzGAIgASgJEhAKCGFzc2lnbmVlGAMgASgJEhIKCnN0YXJ0X2RhdGUYBCABKAkSEAoIZW5kX2RhdGUYBSABKAkSFQoNcGxhbm5lZF9ob3VycxgGIAEoARIQCghwcm9ncmVzcxgHIAEoASJ9CgpUYXNrT2JqZWN0EhUKDXByb2plY3RfdGl0bGUYASABKAkSEAoIcHJpb3JpdHkYAiABKAkSEAoIYXNzaWduZWUYAyABKAkSDgoGc3RhdHVzGAQgASgJEhIKCnN0YXJ0X2RhdGUYBSABKAkSEAoIZW5kX2RhdGUYBiABKAkimQEKD1dvcmtvcmRlck9iamVjdBIVCg1wcm9qZWN0X3RpdGxlGAEgASgJEg4KBnN0YXR1cxgCIAEoCRIQCghhc3NpZ25lZRgDIAEoCRISCgpzdGFydF9kYXRlGAQgASgJEhAKCGVuZF9kYXRlGAUgASgJEhUKDXBsYW5uZWRfaG91cnMYBiABKAESEAoIcHJvZ3Jlc3MYByABKAEiiQEKEURlbGl2ZXJhYmxlT2JqZWN0EhUKDXByb2plY3RfdGl0bGUYASABKAkSFQoNZGVsaXZlcnlfdHlwZRgCIAEoCRIOCgZzdGF0dXMYAyABKAkSEAoIYXNzaWduZWUYBCABKAkSEgoKc3RhcnRfZGF0ZRgFIAEoCRIQCghlbmRfZGF0ZRgGIAEoCSJSCg9NaWxlc3RvbmVPYmplY3QSFQoNcHJvamVjdF90aXRsZRgBIAEoCRIQCghlbmRfZGF0ZRgCIAEoCRIWCg5taWxlc3RvbmVfdHlwZRgDIAEoCSJHCg5Eb2N1bWVudE9iamVjdBIOCgZkb2NfaWQYASABKAkSDgoGc3RhdHVzGAIgASgJEhUKDXByb2plY3RfdGl0bGUYAyABKAkiXAoTUHVyY2hhc2VPcmRlck9iamVjdBIRCglwb19udW1iZXIYASABKAkSEQoJcHVyY2hhc2VyGAIgASgJEg8KB3BvX2RhdGUYAyABKAkSDgoGc3RhdHVzGAQgASgJImAKF1B1cmNoYXNlT3JkZXJJdGVtT2JqZWN0Eg4KBnN0YXR1cxgBIAEoCRIQCghxdWFudGl0eRgCIAEoARIMCgR1bml0GAMgASgJEhUKDWRlbGl2ZXJ5X2RhdGUYBCABKAkiuAEKD0RpYXJ5UG9zdE9iamVjdBIMCgRib2R5GAEgASgJEhEKCXBvc3RlZF9vbhgCIAEoCRISCgp2aXNpYmlsaXR5GAMgASgJEg4KBmF1dGhvchgEIAEoCRIPCgdyZWxhdGVkGAUgAygJEgwKBHRhZ3MYBiADKAkSFQoNY29tbWVudF9jb3VudBgHIAEoBRIRCglmaWxlX25hbWUYCCABKAkSFwoPZmlsZV9zaXplX2J5dGVzGAkgASgDIkMKDk1hdGVyaWFsT2JqZWN0EhAKCHF1YW50aXR5GAEgASgBEgwKBHVuaXQYAiABKAkSEQoJbmVlZF9kYXRlGAMgASgJIjYKEVJlcXVpc2l0aW9uT2JqZWN0EhIKCmRpc2NpcGxpbmUYASABKAkSDQoFc3RhZ2UYAiABKAkiRwoSRXN0aW1hdGVMaW5lT2JqZWN0EhIKCmRpc2NpcGxpbmUYASABKAkSDQoFaG91cnMYAiABKAESDgoGc3RhdHVzGAMgASgJIi8KD0F0dGVudGlvbk9iamVjdBIMCgRub3RlGAEgASgJEg4KBnN0YXR1cxgCIAEoCSI5ChVTdG9yYWdlTG9jYXRpb25PYmplY3QSDAoEY29kZRgBIAEoCRISCgpwbGFudF9jb2RlGAIgASgJIhsKC1BsYW50T2JqZWN0EgwKBGNvZGUYASABKAkiVgoURnJhbWVBZ3JlZW1lbnRPYmplY3QSGAoQYWdyZWVtZW50X251bWJlchgBIAEoCRISCgpzdGFydF9kYXRlGAIgASgJEhAKCGVuZF9kYXRlGAMgASgJIj8KC0Fzc2V0T2JqZWN0EgwKBGNvZGUYASABKAkSDAoEYXJlYRgCIAEoCRIUCgxzdG9yYWdlX2NvZGUYAyABKAkiIQoRTm9ybUxpYnJhcnlPYmplY3QSDAoEY29kZRgBIAEoCSJZCgpOb3JtT2JqZWN0EgwKBGNvZGUYASABKAkSEgoKbGlicmFyeV9pZBgCIAEoCRIRCglob3Vyc19uZXcYAyABKAESFgoOaG91cnNfZXhpc3RpbmcYBCABKAEiQQoRV29ya1BhdHRlcm5PYmplY3QSFQoNd29ya2RheV9ob3VycxgBIAEoARIVCg13ZWVrX3dvcmtkYXlzGAIgASgJIocBCgtDaGF0TWVzc2FnZRIKCgJpZBgBIAEoCRIRCgl0aHJlYWRfaWQYAiABKAkSLwoEcm9sZRgDIAEoDjIhLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLkNoYXRSb2xlEgwKBGJvZHkYBCABKAkSGgoSY3JlYXRlZF9hdF91bml4X21zGAUgASgDIigKE0xpc3RNZXNzYWdlc1JlcXVlc3QSEQoJdGhyZWFkX2lkGAEgASgJIk4KFExpc3RNZXNzYWdlc1Jlc3BvbnNlEjYKCG1lc3NhZ2VzGAEgAygLMiQua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuQ2hhdE1lc3NhZ2UiNQoSU2VuZE1lc3NhZ2VSZXF1ZXN0EhEKCXRocmVhZF9pZBgBIAEoCRIMCgRib2R5GAIgASgJIpIBChNTZW5kTWVzc2FnZVJlc3BvbnNlEjoKDHVzZXJfbWVzc2FnZRgBIAEoCzIkLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLkNoYXRNZXNzYWdlEj8KEWFzc2lzdGFudF9tZXNzYWdlGAIgASgLMiQua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuQ2hhdE1lc3NhZ2UiTwoIRG9jdW1lbnQSCgoCaWQYASABKAkSDQoFdGl0bGUYAiABKAkSDAoEYm9keRgDIAEoCRIaChJ1cGRhdGVkX2F0X3VuaXhfbXMYBCABKAMiFgoUTGlzdERvY3VtZW50c1JlcXVlc3QiTQoVTGlzdERvY3VtZW50c1Jlc3BvbnNlEjQKCWRvY3VtZW50cxgBIAMoCzIhLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLkRvY3VtZW50IiAKEkdldERvY3VtZW50UmVxdWVzdBIKCgJpZBgBIAEoCSIxChVVcGRhdGVEb2N1bWVudFJlcXVlc3QSCgoCaWQYASABKAkSDAoEYm9keRgCIAEoCSpSCghDaGF0Um9sZRIZChVDSEFUX1JPTEVfVU5TUEVDSUZJRUQQABISCg5DSEFUX1JPTEVfVVNFUhABEhcKE0NIQVRfUk9MRV9BU1NJU1RBTlQQAiplChBUaHJlYWRQYXJlbnRLaW5kEh0KGVRIUkVBRF9QQVJFTlRfVU5TUEVDSUZJRUQQABIZChVUSFJFQURfUEFSRU5UX1BST0pFQ1QQARIXChNUSFJFQURfUEFSRU5UX1BIQVNFEAIqZwoMT3ZlcnZpZXdLaW5kEhgKFE9WRVJWSUVXX1VOU1BFQ0lGSUVEEAASEwoPT1ZFUlZJRVdfR0xPQkFMEAESFAoQT1ZFUlZJRVdfUFJPSkVDVBACEhIKDk9WRVJWSUVXX1BIQVNFEAMqWQoNV29ya1Njb3BlS2luZBIaChZXT1JLX1NDT1BFX1VOU1BFQ0lGSUVEEAASFgoSV09SS19TQ09QRV9QUk9KRUNUEAESFAoQV09SS19TQ09QRV9QSEFTRRACKsIBCgpXb3JrTW9kdWxlEhsKF1dPUktfTU9EVUxFX1VOU1BFQ0lGSUVEEAASGAoUV09SS19NT0RVTEVfT1ZFUlZJRVcQARIUChBXT1JLX01PRFVMRV9QTEFOEAISFwoTV09SS19NT0RVTEVfTElCUkFSWRADEhUKEVdPUktfTU9EVUxFX0RJQVJZEAQSGwoXV09SS19NT0RVTEVfUFJPQ1VSRU1FTlQQBRIaChZXT1JLX01PRFVMRV9FU1RJTUFUSU9OEAYquAEKDFBsYW5Ob2RlS2luZBIZChVQTEFOX05PREVfVU5TUEVDSUZJRUQQABIVChFQTEFOX05PREVfUFJPSkVDVBABEhMKD1BMQU5fTk9ERV9QSEFTRRACEhYKElBMQU5fTk9ERV9BQ1RJVklUWRADEhIKDlBMQU5fTk9ERV9UQVNLEAQSFwoTUExBTl9OT0RFX01JTEVTVE9ORRAFEhwKGFBMQU5fTk9ERV9BQ1RJVklUWV9HUk9VUBAGKs4CCgtMaWJyYXJ5S2luZBIcChhMSUJSQVJZX0tJTkRfVU5TUEVDSUZJRUQQABIWChJMSUJSQVJZX0tJTkRfUEhBU0UQARIfChtMSUJSQVJZX0tJTkRfQUNUSVZJVFlfR1JPVVAQAhIZChVMSUJSQVJZX0tJTkRfQUNUSVZJVFkQAxIVChFMSUJSQVJZX0tJTkRfVEFTSxAEEhoKFkxJQlJBUllfS0lORF9XT1JLT1JERVIQBRIcChhMSUJSQVJZX0tJTkRfREVMSVZFUkFCTEUQBhIaChZMSUJSQVJZX0tJTkRfTUlMRVNUT05FEAcSGQoVTElCUkFSWV9LSU5EX0RPQ1VNRU5UEAgSHwobTElCUkFSWV9LSU5EX1BVUkNIQVNFX09SREVSEAkSJAogTElCUkFSWV9LSU5EX1BVUkNIQVNFX09SREVSX0lURU0QCiqBAgoSQ29tcGFueUNhdGFsb2dLaW5kEh8KG0NPTVBBTllfQ0FUQUxPR19VTlNQRUNJRklFRBAAEhsKF0NPTVBBTllfQ0FUQUxPR19TVE9SQUdFEAESGQoVQ09NUEFOWV9DQVRBTE9HX1BMQU5UEAISGQoVQ09NUEFOWV9DQVRBTE9HX0ZSQU1FEAMSGQoVQ09NUEFOWV9DQVRBTE9HX0FTU0VUEAQSIAocQ09NUEFOWV9DQVRBTE9HX05PUk1fTElCUkFSWRAFEhgKFENPTVBBTllfQ0FUQUxPR19OT1JNEAYSIAocQ09NUEFOWV9DQVRBTE9HX1dPUktfUEFUVEVSThAHMvEDCg1UaHJlYWRTZXJ2aWNlEmgKC0xpc3RUaHJlYWRzEisua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuTGlzdFRocmVhZHNSZXF1ZXN0Giwua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuTGlzdFRocmVhZHNSZXNwb25zZRJXCglHZXRUaHJlYWQSKS5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5HZXRUaHJlYWRSZXF1ZXN0Gh8ua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuVGhyZWFkEl0KDENyZWF0ZVRocmVhZBIsLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLkNyZWF0ZVRocmVhZFJlcXVlc3QaHy5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5UaHJlYWQSXwoNQXJjaGl2ZVRocmVhZBItLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLkFyY2hpdmVUaHJlYWRSZXF1ZXN0Gh8ua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuVGhyZWFkEl0KDFJlbmFtZVRocmVhZBIsLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLlJlbmFtZVRocmVhZFJlcXVlc3QaHy5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5UaHJlYWQyqQsKEU5hdmlnYXRpb25TZXJ2aWNlEnoKEUxpc3RHbG9iYWxTY3JlZW5zEjEua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuTGlzdEdsb2JhbFNjcmVlbnNSZXF1ZXN0GjIua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuTGlzdEdsb2JhbFNjcmVlbnNSZXNwb25zZRJrCgxMaXN0UHJvamVjdHMSLC5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5MaXN0UHJvamVjdHNSZXF1ZXN0Gi0ua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuTGlzdFByb2plY3RzUmVzcG9uc2USZQoKTGlzdFBoYXNlcxIqLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLkxpc3RQaGFzZXNSZXF1ZXN0Gisua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuTGlzdFBoYXNlc1Jlc3BvbnNlEl0KC0dldE92ZXJ2aWV3Eisua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuR2V0T3ZlcnZpZXdSZXF1ZXN0GiEua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuT3ZlcnZpZXcSZwoNR2V0V29ya01vZHVsZRItLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLkdldFdvcmtNb2R1bGVSZXF1ZXN0Gicua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuV29ya01vZHVsZVZpZXcSbgoNTGlzdFdvcmtJdGVtcxItLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLkxpc3RXb3JrSXRlbXNSZXF1ZXN0Gi4ua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuTGlzdFdvcmtJdGVtc1Jlc3BvbnNlEm8KFFVwZGF0ZVdvcmtJdGVtU3RhdHVzEjQua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuVXBkYXRlV29ya0l0ZW1TdGF0dXNSZXF1ZXN0GiEua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuV29ya0l0ZW0SZQoNR2V0TWFzdGVyUGxhbhItLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLkdldE1hc3RlclBsYW5SZXF1ZXN0GiUua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuUGxhblNjaGVkdWxlEmcKDkdldFByb2plY3RQbGFuEi4ua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuR2V0UHJvamVjdFBsYW5SZXF1ZXN0GiUua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuUGxhblNjaGVkdWxlEn0KEkxpc3RMaWJyYXJ5UmVjb3JkcxIyLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLkxpc3RMaWJyYXJ5UmVjb3Jkc1JlcXVlc3QaMy5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5MaXN0TGlicmFyeVJlY29yZHNSZXNwb25zZRJuCg1MaXN0V29ya2Zsb3dzEi0ua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuTGlzdFdvcmtmbG93c1JlcXVlc3QaLi5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5MaXN0V29ya2Zsb3dzUmVzcG9uc2USXQoLR2V0V29ya2Zsb3cSKy5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5HZXRXb3JrZmxvd1JlcXVlc3QaIS5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5Xb3JrZmxvdxJ9ChJMaXN0Q29tcGFueUNhdGFsb2cSMi5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5MaXN0Q29tcGFueUNhdGFsb2dSZXF1ZXN0GjMua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuTGlzdENvbXBhbnlDYXRhbG9nUmVzcG9uc2Uy5wEKDk1lc3NhZ2VTZXJ2aWNlEmsKDExpc3RNZXNzYWdlcxIsLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLkxpc3RNZXNzYWdlc1JlcXVlc3QaLS5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5MaXN0TWVzc2FnZXNSZXNwb25zZRJoCgtTZW5kTWVzc2FnZRIrLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLlNlbmRNZXNzYWdlUmVxdWVzdBosLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLlNlbmRNZXNzYWdlUmVzcG9uc2UyxQIKD0RvY3VtZW50U2VydmljZRJuCg1MaXN0RG9jdW1lbnRzEi0ua2Vza2EuZXBjaS53b3Jrc3BhY2UudjEuTGlzdERvY3VtZW50c1JlcXVlc3QaLi5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5MaXN0RG9jdW1lbnRzUmVzcG9uc2USXQoLR2V0RG9jdW1lbnQSKy5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5HZXREb2N1bWVudFJlcXVlc3QaIS5rZXNrYS5lcGNpLndvcmtzcGFjZS52MS5Eb2N1bWVudBJjCg5VcGRhdGVEb2N1bWVudBIuLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLlVwZGF0ZURvY3VtZW50UmVxdWVzdBohLmtlc2thLmVwY2kud29ya3NwYWNlLnYxLkRvY3VtZW50YgZwcm90bzM");
 
 /**
  * @generated from message keska.epci.workspace.v1.Thread
@@ -241,6 +241,11 @@ export type Project = Message<"keska.epci.workspace.v1.Project"> & {
    * @generated from field: string title = 2;
    */
   title: string;
+
+  /**
+   * @generated from field: string frame_agreement_id = 3;
+   */
+  frameAgreementId: string;
 };
 
 /**
@@ -477,6 +482,11 @@ export type WorkModuleView = Message<"keska.epci.workspace.v1.WorkModuleView"> &
    * @generated from field: repeated keska.epci.workspace.v1.WorkModuleRow rows = 4;
    */
   rows: WorkModuleRow[];
+
+  /**
+   * @generated from field: repeated keska.epci.workspace.v1.WorkObject objects = 5;
+   */
+  objects: WorkObject[];
 };
 
 /**
@@ -611,6 +621,1334 @@ export const ListWorkItemsResponseSchema: GenMessage<ListWorkItemsResponse> = /*
   messageDesc(file_keska_epci_workspace_v1_workspace, 24);
 
 /**
+ * @generated from message keska.epci.workspace.v1.UpdateWorkItemStatusRequest
+ */
+export type UpdateWorkItemStatusRequest = Message<"keska.epci.workspace.v1.UpdateWorkItemStatusRequest"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string status = 2;
+   */
+  status: string;
+};
+
+/**
+ * Describes the message keska.epci.workspace.v1.UpdateWorkItemStatusRequest.
+ * Use `create(UpdateWorkItemStatusRequestSchema)` to create a new message.
+ */
+export const UpdateWorkItemStatusRequestSchema: GenMessage<UpdateWorkItemStatusRequest> = /*@__PURE__*/
+  messageDesc(file_keska_epci_workspace_v1_workspace, 25);
+
+/**
+ * @generated from message keska.epci.workspace.v1.PlanNode
+ */
+export type PlanNode = Message<"keska.epci.workspace.v1.PlanNode"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string parent_id = 2;
+   */
+  parentId: string;
+
+  /**
+   * @generated from field: keska.epci.workspace.v1.PlanNodeKind kind = 3;
+   */
+  kind: PlanNodeKind;
+
+  /**
+   * @generated from field: string title = 4;
+   */
+  title: string;
+
+  /**
+   * @generated from field: string discipline = 5;
+   */
+  discipline: string;
+
+  /**
+   * @generated from field: string assignee = 6;
+   */
+  assignee: string;
+
+  /**
+   * @generated from field: string start_date = 7;
+   */
+  startDate: string;
+
+  /**
+   * @generated from field: string end_date = 8;
+   */
+  endDate: string;
+
+  /**
+   * @generated from field: double planned_hours = 9;
+   */
+  plannedHours: number;
+
+  /**
+   * @generated from field: double actual_hours = 10;
+   */
+  actualHours: number;
+
+  /**
+   * @generated from field: double earned_hours = 11;
+   */
+  earnedHours: number;
+
+  /**
+   * @generated from field: double planned_percent = 12;
+   */
+  plannedPercent: number;
+
+  /**
+   * @generated from field: double actual_percent = 13;
+   */
+  actualPercent: number;
+
+  /**
+   * @generated from field: string project_id = 14;
+   */
+  projectId: string;
+
+  /**
+   * @generated from field: string phase_id = 15;
+   */
+  phaseId: string;
+};
+
+/**
+ * Describes the message keska.epci.workspace.v1.PlanNode.
+ * Use `create(PlanNodeSchema)` to create a new message.
+ */
+export const PlanNodeSchema: GenMessage<PlanNode> = /*@__PURE__*/
+  messageDesc(file_keska_epci_workspace_v1_workspace, 26);
+
+/**
+ * @generated from message keska.epci.workspace.v1.PlanSchedule
+ */
+export type PlanSchedule = Message<"keska.epci.workspace.v1.PlanSchedule"> & {
+  /**
+   * @generated from field: repeated keska.epci.workspace.v1.PlanNode nodes = 1;
+   */
+  nodes: PlanNode[];
+};
+
+/**
+ * Describes the message keska.epci.workspace.v1.PlanSchedule.
+ * Use `create(PlanScheduleSchema)` to create a new message.
+ */
+export const PlanScheduleSchema: GenMessage<PlanSchedule> = /*@__PURE__*/
+  messageDesc(file_keska_epci_workspace_v1_workspace, 27);
+
+/**
+ * @generated from message keska.epci.workspace.v1.GetMasterPlanRequest
+ */
+export type GetMasterPlanRequest = Message<"keska.epci.workspace.v1.GetMasterPlanRequest"> & {
+  /**
+   * @generated from field: string frame_agreement_id = 1;
+   */
+  frameAgreementId: string;
+};
+
+/**
+ * Describes the message keska.epci.workspace.v1.GetMasterPlanRequest.
+ * Use `create(GetMasterPlanRequestSchema)` to create a new message.
+ */
+export const GetMasterPlanRequestSchema: GenMessage<GetMasterPlanRequest> = /*@__PURE__*/
+  messageDesc(file_keska_epci_workspace_v1_workspace, 28);
+
+/**
+ * @generated from message keska.epci.workspace.v1.GetProjectPlanRequest
+ */
+export type GetProjectPlanRequest = Message<"keska.epci.workspace.v1.GetProjectPlanRequest"> & {
+  /**
+   * @generated from field: keska.epci.workspace.v1.WorkScopeKind scope_kind = 1;
+   */
+  scopeKind: WorkScopeKind;
+
+  /**
+   * @generated from field: string id = 2;
+   */
+  id: string;
+};
+
+/**
+ * Describes the message keska.epci.workspace.v1.GetProjectPlanRequest.
+ * Use `create(GetProjectPlanRequestSchema)` to create a new message.
+ */
+export const GetProjectPlanRequestSchema: GenMessage<GetProjectPlanRequest> = /*@__PURE__*/
+  messageDesc(file_keska_epci_workspace_v1_workspace, 29);
+
+/**
+ * @generated from message keska.epci.workspace.v1.ListLibraryRecordsRequest
+ */
+export type ListLibraryRecordsRequest = Message<"keska.epci.workspace.v1.ListLibraryRecordsRequest"> & {
+  /**
+   * @generated from field: keska.epci.workspace.v1.WorkScopeKind scope_kind = 1;
+   */
+  scopeKind: WorkScopeKind;
+
+  /**
+   * @generated from field: string id = 2;
+   */
+  id: string;
+
+  /**
+   * @generated from field: keska.epci.workspace.v1.LibraryKind kind = 3;
+   */
+  kind: LibraryKind;
+};
+
+/**
+ * Describes the message keska.epci.workspace.v1.ListLibraryRecordsRequest.
+ * Use `create(ListLibraryRecordsRequestSchema)` to create a new message.
+ */
+export const ListLibraryRecordsRequestSchema: GenMessage<ListLibraryRecordsRequest> = /*@__PURE__*/
+  messageDesc(file_keska_epci_workspace_v1_workspace, 30);
+
+/**
+ * @generated from message keska.epci.workspace.v1.ListLibraryRecordsResponse
+ */
+export type ListLibraryRecordsResponse = Message<"keska.epci.workspace.v1.ListLibraryRecordsResponse"> & {
+  /**
+   * @generated from field: repeated keska.epci.workspace.v1.WorkObject objects = 1;
+   */
+  objects: WorkObject[];
+};
+
+/**
+ * Describes the message keska.epci.workspace.v1.ListLibraryRecordsResponse.
+ * Use `create(ListLibraryRecordsResponseSchema)` to create a new message.
+ */
+export const ListLibraryRecordsResponseSchema: GenMessage<ListLibraryRecordsResponse> = /*@__PURE__*/
+  messageDesc(file_keska_epci_workspace_v1_workspace, 31);
+
+/**
+ * @generated from message keska.epci.workspace.v1.WorkflowSummary
+ */
+export type WorkflowSummary = Message<"keska.epci.workspace.v1.WorkflowSummary"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string title = 2;
+   */
+  title: string;
+
+  /**
+   * @generated from field: string object_type = 3;
+   */
+  objectType: string;
+};
+
+/**
+ * Describes the message keska.epci.workspace.v1.WorkflowSummary.
+ * Use `create(WorkflowSummarySchema)` to create a new message.
+ */
+export const WorkflowSummarySchema: GenMessage<WorkflowSummary> = /*@__PURE__*/
+  messageDesc(file_keska_epci_workspace_v1_workspace, 32);
+
+/**
+ * @generated from message keska.epci.workspace.v1.WorkflowField
+ */
+export type WorkflowField = Message<"keska.epci.workspace.v1.WorkflowField"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string type = 2;
+   */
+  type: string;
+
+  /**
+   * @generated from field: int32 used_by = 3;
+   */
+  usedBy: number;
+};
+
+/**
+ * Describes the message keska.epci.workspace.v1.WorkflowField.
+ * Use `create(WorkflowFieldSchema)` to create a new message.
+ */
+export const WorkflowFieldSchema: GenMessage<WorkflowField> = /*@__PURE__*/
+  messageDesc(file_keska_epci_workspace_v1_workspace, 33);
+
+/**
+ * @generated from message keska.epci.workspace.v1.WorkflowStep
+ */
+export type WorkflowStep = Message<"keska.epci.workspace.v1.WorkflowStep"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string parent_id = 2;
+   */
+  parentId: string;
+
+  /**
+   * @generated from field: string title = 3;
+   */
+  title: string;
+
+  /**
+   * @generated from field: string type = 4;
+   */
+  type: string;
+
+  /**
+   * @generated from field: string owner = 5;
+   */
+  owner: string;
+
+  /**
+   * @generated from field: string repeat_for_each = 6;
+   */
+  repeatForEach: string;
+
+  /**
+   * @generated from field: string include_when = 7;
+   */
+  includeWhen: string;
+
+  /**
+   * @generated from field: string deps = 8;
+   */
+  deps: string;
+};
+
+/**
+ * Describes the message keska.epci.workspace.v1.WorkflowStep.
+ * Use `create(WorkflowStepSchema)` to create a new message.
+ */
+export const WorkflowStepSchema: GenMessage<WorkflowStep> = /*@__PURE__*/
+  messageDesc(file_keska_epci_workspace_v1_workspace, 34);
+
+/**
+ * @generated from message keska.epci.workspace.v1.Workflow
+ */
+export type Workflow = Message<"keska.epci.workspace.v1.Workflow"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string title = 2;
+   */
+  title: string;
+
+  /**
+   * @generated from field: string description = 3;
+   */
+  description: string;
+
+  /**
+   * @generated from field: string object_type = 4;
+   */
+  objectType: string;
+
+  /**
+   * @generated from field: string markdown = 5;
+   */
+  markdown: string;
+
+  /**
+   * @generated from field: repeated keska.epci.workspace.v1.WorkflowField inputs = 6;
+   */
+  inputs: WorkflowField[];
+
+  /**
+   * @generated from field: repeated keska.epci.workspace.v1.WorkflowField conditions = 7;
+   */
+  conditions: WorkflowField[];
+
+  /**
+   * @generated from field: repeated keska.epci.workspace.v1.WorkflowStep steps = 8;
+   */
+  steps: WorkflowStep[];
+};
+
+/**
+ * Describes the message keska.epci.workspace.v1.Workflow.
+ * Use `create(WorkflowSchema)` to create a new message.
+ */
+export const WorkflowSchema: GenMessage<Workflow> = /*@__PURE__*/
+  messageDesc(file_keska_epci_workspace_v1_workspace, 35);
+
+/**
+ * @generated from message keska.epci.workspace.v1.ListWorkflowsRequest
+ */
+export type ListWorkflowsRequest = Message<"keska.epci.workspace.v1.ListWorkflowsRequest"> & {
+};
+
+/**
+ * Describes the message keska.epci.workspace.v1.ListWorkflowsRequest.
+ * Use `create(ListWorkflowsRequestSchema)` to create a new message.
+ */
+export const ListWorkflowsRequestSchema: GenMessage<ListWorkflowsRequest> = /*@__PURE__*/
+  messageDesc(file_keska_epci_workspace_v1_workspace, 36);
+
+/**
+ * @generated from message keska.epci.workspace.v1.ListWorkflowsResponse
+ */
+export type ListWorkflowsResponse = Message<"keska.epci.workspace.v1.ListWorkflowsResponse"> & {
+  /**
+   * @generated from field: repeated keska.epci.workspace.v1.WorkflowSummary workflows = 1;
+   */
+  workflows: WorkflowSummary[];
+};
+
+/**
+ * Describes the message keska.epci.workspace.v1.ListWorkflowsResponse.
+ * Use `create(ListWorkflowsResponseSchema)` to create a new message.
+ */
+export const ListWorkflowsResponseSchema: GenMessage<ListWorkflowsResponse> = /*@__PURE__*/
+  messageDesc(file_keska_epci_workspace_v1_workspace, 37);
+
+/**
+ * @generated from message keska.epci.workspace.v1.GetWorkflowRequest
+ */
+export type GetWorkflowRequest = Message<"keska.epci.workspace.v1.GetWorkflowRequest"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+};
+
+/**
+ * Describes the message keska.epci.workspace.v1.GetWorkflowRequest.
+ * Use `create(GetWorkflowRequestSchema)` to create a new message.
+ */
+export const GetWorkflowRequestSchema: GenMessage<GetWorkflowRequest> = /*@__PURE__*/
+  messageDesc(file_keska_epci_workspace_v1_workspace, 38);
+
+/**
+ * @generated from message keska.epci.workspace.v1.ListCompanyCatalogRequest
+ */
+export type ListCompanyCatalogRequest = Message<"keska.epci.workspace.v1.ListCompanyCatalogRequest"> & {
+  /**
+   * @generated from field: keska.epci.workspace.v1.CompanyCatalogKind kind = 1;
+   */
+  kind: CompanyCatalogKind;
+};
+
+/**
+ * Describes the message keska.epci.workspace.v1.ListCompanyCatalogRequest.
+ * Use `create(ListCompanyCatalogRequestSchema)` to create a new message.
+ */
+export const ListCompanyCatalogRequestSchema: GenMessage<ListCompanyCatalogRequest> = /*@__PURE__*/
+  messageDesc(file_keska_epci_workspace_v1_workspace, 39);
+
+/**
+ * @generated from message keska.epci.workspace.v1.ListCompanyCatalogResponse
+ */
+export type ListCompanyCatalogResponse = Message<"keska.epci.workspace.v1.ListCompanyCatalogResponse"> & {
+  /**
+   * @generated from field: repeated keska.epci.workspace.v1.WorkObject objects = 1;
+   */
+  objects: WorkObject[];
+};
+
+/**
+ * Describes the message keska.epci.workspace.v1.ListCompanyCatalogResponse.
+ * Use `create(ListCompanyCatalogResponseSchema)` to create a new message.
+ */
+export const ListCompanyCatalogResponseSchema: GenMessage<ListCompanyCatalogResponse> = /*@__PURE__*/
+  messageDesc(file_keska_epci_workspace_v1_workspace, 40);
+
+/**
+ * A work object is one type. The oneof is the type. Screens read that type's fields.
+ *
+ * @generated from message keska.epci.workspace.v1.WorkObject
+ */
+export type WorkObject = Message<"keska.epci.workspace.v1.WorkObject"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string title = 2;
+   */
+  title: string;
+
+  /**
+   * @generated from field: string project_id = 3;
+   */
+  projectId: string;
+
+  /**
+   * @generated from field: string phase_id = 4;
+   */
+  phaseId: string;
+
+  /**
+   * @generated from oneof keska.epci.workspace.v1.WorkObject.body
+   */
+  body: {
+    /**
+     * @generated from field: keska.epci.workspace.v1.PhaseObject phase = 10;
+     */
+    value: PhaseObject;
+    case: "phase";
+  } | {
+    /**
+     * @generated from field: keska.epci.workspace.v1.ActivityGroupObject activity_group = 11;
+     */
+    value: ActivityGroupObject;
+    case: "activityGroup";
+  } | {
+    /**
+     * @generated from field: keska.epci.workspace.v1.ActivityObject activity = 12;
+     */
+    value: ActivityObject;
+    case: "activity";
+  } | {
+    /**
+     * @generated from field: keska.epci.workspace.v1.TaskObject task = 13;
+     */
+    value: TaskObject;
+    case: "task";
+  } | {
+    /**
+     * @generated from field: keska.epci.workspace.v1.WorkorderObject workorder = 14;
+     */
+    value: WorkorderObject;
+    case: "workorder";
+  } | {
+    /**
+     * @generated from field: keska.epci.workspace.v1.DeliverableObject deliverable = 15;
+     */
+    value: DeliverableObject;
+    case: "deliverable";
+  } | {
+    /**
+     * @generated from field: keska.epci.workspace.v1.MilestoneObject milestone = 16;
+     */
+    value: MilestoneObject;
+    case: "milestone";
+  } | {
+    /**
+     * @generated from field: keska.epci.workspace.v1.DocumentObject document = 17;
+     */
+    value: DocumentObject;
+    case: "document";
+  } | {
+    /**
+     * @generated from field: keska.epci.workspace.v1.PurchaseOrderObject purchase_order = 18;
+     */
+    value: PurchaseOrderObject;
+    case: "purchaseOrder";
+  } | {
+    /**
+     * @generated from field: keska.epci.workspace.v1.PurchaseOrderItemObject purchase_order_item = 19;
+     */
+    value: PurchaseOrderItemObject;
+    case: "purchaseOrderItem";
+  } | {
+    /**
+     * @generated from field: keska.epci.workspace.v1.DiaryPostObject diary_post = 20;
+     */
+    value: DiaryPostObject;
+    case: "diaryPost";
+  } | {
+    /**
+     * @generated from field: keska.epci.workspace.v1.MaterialObject material = 21;
+     */
+    value: MaterialObject;
+    case: "material";
+  } | {
+    /**
+     * @generated from field: keska.epci.workspace.v1.RequisitionObject requisition = 22;
+     */
+    value: RequisitionObject;
+    case: "requisition";
+  } | {
+    /**
+     * @generated from field: keska.epci.workspace.v1.EstimateLineObject estimate_line = 23;
+     */
+    value: EstimateLineObject;
+    case: "estimateLine";
+  } | {
+    /**
+     * @generated from field: keska.epci.workspace.v1.AttentionObject attention = 24;
+     */
+    value: AttentionObject;
+    case: "attention";
+  } | {
+    /**
+     * @generated from field: keska.epci.workspace.v1.StorageLocationObject storage = 25;
+     */
+    value: StorageLocationObject;
+    case: "storage";
+  } | {
+    /**
+     * @generated from field: keska.epci.workspace.v1.PlantObject plant = 26;
+     */
+    value: PlantObject;
+    case: "plant";
+  } | {
+    /**
+     * @generated from field: keska.epci.workspace.v1.FrameAgreementObject frame_agreement = 27;
+     */
+    value: FrameAgreementObject;
+    case: "frameAgreement";
+  } | {
+    /**
+     * @generated from field: keska.epci.workspace.v1.AssetObject asset = 28;
+     */
+    value: AssetObject;
+    case: "asset";
+  } | {
+    /**
+     * @generated from field: keska.epci.workspace.v1.NormLibraryObject norm_library = 29;
+     */
+    value: NormLibraryObject;
+    case: "normLibrary";
+  } | {
+    /**
+     * @generated from field: keska.epci.workspace.v1.NormObject norm = 30;
+     */
+    value: NormObject;
+    case: "norm";
+  } | {
+    /**
+     * @generated from field: keska.epci.workspace.v1.WorkPatternObject work_pattern = 31;
+     */
+    value: WorkPatternObject;
+    case: "workPattern";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message keska.epci.workspace.v1.WorkObject.
+ * Use `create(WorkObjectSchema)` to create a new message.
+ */
+export const WorkObjectSchema: GenMessage<WorkObject> = /*@__PURE__*/
+  messageDesc(file_keska_epci_workspace_v1_workspace, 41);
+
+/**
+ * @generated from message keska.epci.workspace.v1.PhaseObject
+ */
+export type PhaseObject = Message<"keska.epci.workspace.v1.PhaseObject"> & {
+  /**
+   * @generated from field: string project_title = 1;
+   */
+  projectTitle: string;
+
+  /**
+   * @generated from field: string status = 2;
+   */
+  status: string;
+
+  /**
+   * @generated from field: string assignee = 3;
+   */
+  assignee: string;
+
+  /**
+   * @generated from field: string start_date = 4;
+   */
+  startDate: string;
+
+  /**
+   * @generated from field: string end_date = 5;
+   */
+  endDate: string;
+
+  /**
+   * @generated from field: double planned_hours = 6;
+   */
+  plannedHours: number;
+
+  /**
+   * @generated from field: double progress = 7;
+   */
+  progress: number;
+};
+
+/**
+ * Describes the message keska.epci.workspace.v1.PhaseObject.
+ * Use `create(PhaseObjectSchema)` to create a new message.
+ */
+export const PhaseObjectSchema: GenMessage<PhaseObject> = /*@__PURE__*/
+  messageDesc(file_keska_epci_workspace_v1_workspace, 42);
+
+/**
+ * @generated from message keska.epci.workspace.v1.ActivityGroupObject
+ */
+export type ActivityGroupObject = Message<"keska.epci.workspace.v1.ActivityGroupObject"> & {
+  /**
+   * @generated from field: string project_title = 1;
+   */
+  projectTitle: string;
+
+  /**
+   * @generated from field: string status = 2;
+   */
+  status: string;
+
+  /**
+   * @generated from field: string priority = 3;
+   */
+  priority: string;
+
+  /**
+   * @generated from field: string assignee = 4;
+   */
+  assignee: string;
+
+  /**
+   * @generated from field: string discipline = 5;
+   */
+  discipline: string;
+
+  /**
+   * @generated from field: string start_date = 6;
+   */
+  startDate: string;
+
+  /**
+   * @generated from field: string end_date = 7;
+   */
+  endDate: string;
+};
+
+/**
+ * Describes the message keska.epci.workspace.v1.ActivityGroupObject.
+ * Use `create(ActivityGroupObjectSchema)` to create a new message.
+ */
+export const ActivityGroupObjectSchema: GenMessage<ActivityGroupObject> = /*@__PURE__*/
+  messageDesc(file_keska_epci_workspace_v1_workspace, 43);
+
+/**
+ * @generated from message keska.epci.workspace.v1.ActivityObject
+ */
+export type ActivityObject = Message<"keska.epci.workspace.v1.ActivityObject"> & {
+  /**
+   * @generated from field: string project_title = 1;
+   */
+  projectTitle: string;
+
+  /**
+   * @generated from field: string status = 2;
+   */
+  status: string;
+
+  /**
+   * @generated from field: string assignee = 3;
+   */
+  assignee: string;
+
+  /**
+   * @generated from field: string start_date = 4;
+   */
+  startDate: string;
+
+  /**
+   * @generated from field: string end_date = 5;
+   */
+  endDate: string;
+
+  /**
+   * @generated from field: double planned_hours = 6;
+   */
+  plannedHours: number;
+
+  /**
+   * @generated from field: double progress = 7;
+   */
+  progress: number;
+};
+
+/**
+ * Describes the message keska.epci.workspace.v1.ActivityObject.
+ * Use `create(ActivityObjectSchema)` to create a new message.
+ */
+export const ActivityObjectSchema: GenMessage<ActivityObject> = /*@__PURE__*/
+  messageDesc(file_keska_epci_workspace_v1_workspace, 44);
+
+/**
+ * @generated from message keska.epci.workspace.v1.TaskObject
+ */
+export type TaskObject = Message<"keska.epci.workspace.v1.TaskObject"> & {
+  /**
+   * @generated from field: string project_title = 1;
+   */
+  projectTitle: string;
+
+  /**
+   * @generated from field: string priority = 2;
+   */
+  priority: string;
+
+  /**
+   * @generated from field: string assignee = 3;
+   */
+  assignee: string;
+
+  /**
+   * @generated from field: string status = 4;
+   */
+  status: string;
+
+  /**
+   * @generated from field: string start_date = 5;
+   */
+  startDate: string;
+
+  /**
+   * @generated from field: string end_date = 6;
+   */
+  endDate: string;
+};
+
+/**
+ * Describes the message keska.epci.workspace.v1.TaskObject.
+ * Use `create(TaskObjectSchema)` to create a new message.
+ */
+export const TaskObjectSchema: GenMessage<TaskObject> = /*@__PURE__*/
+  messageDesc(file_keska_epci_workspace_v1_workspace, 45);
+
+/**
+ * @generated from message keska.epci.workspace.v1.WorkorderObject
+ */
+export type WorkorderObject = Message<"keska.epci.workspace.v1.WorkorderObject"> & {
+  /**
+   * @generated from field: string project_title = 1;
+   */
+  projectTitle: string;
+
+  /**
+   * @generated from field: string status = 2;
+   */
+  status: string;
+
+  /**
+   * @generated from field: string assignee = 3;
+   */
+  assignee: string;
+
+  /**
+   * @generated from field: string start_date = 4;
+   */
+  startDate: string;
+
+  /**
+   * @generated from field: string end_date = 5;
+   */
+  endDate: string;
+
+  /**
+   * @generated from field: double planned_hours = 6;
+   */
+  plannedHours: number;
+
+  /**
+   * @generated from field: double progress = 7;
+   */
+  progress: number;
+};
+
+/**
+ * Describes the message keska.epci.workspace.v1.WorkorderObject.
+ * Use `create(WorkorderObjectSchema)` to create a new message.
+ */
+export const WorkorderObjectSchema: GenMessage<WorkorderObject> = /*@__PURE__*/
+  messageDesc(file_keska_epci_workspace_v1_workspace, 46);
+
+/**
+ * @generated from message keska.epci.workspace.v1.DeliverableObject
+ */
+export type DeliverableObject = Message<"keska.epci.workspace.v1.DeliverableObject"> & {
+  /**
+   * @generated from field: string project_title = 1;
+   */
+  projectTitle: string;
+
+  /**
+   * @generated from field: string delivery_type = 2;
+   */
+  deliveryType: string;
+
+  /**
+   * @generated from field: string status = 3;
+   */
+  status: string;
+
+  /**
+   * @generated from field: string assignee = 4;
+   */
+  assignee: string;
+
+  /**
+   * @generated from field: string start_date = 5;
+   */
+  startDate: string;
+
+  /**
+   * @generated from field: string end_date = 6;
+   */
+  endDate: string;
+};
+
+/**
+ * Describes the message keska.epci.workspace.v1.DeliverableObject.
+ * Use `create(DeliverableObjectSchema)` to create a new message.
+ */
+export const DeliverableObjectSchema: GenMessage<DeliverableObject> = /*@__PURE__*/
+  messageDesc(file_keska_epci_workspace_v1_workspace, 47);
+
+/**
+ * @generated from message keska.epci.workspace.v1.MilestoneObject
+ */
+export type MilestoneObject = Message<"keska.epci.workspace.v1.MilestoneObject"> & {
+  /**
+   * @generated from field: string project_title = 1;
+   */
+  projectTitle: string;
+
+  /**
+   * @generated from field: string end_date = 2;
+   */
+  endDate: string;
+
+  /**
+   * @generated from field: string milestone_type = 3;
+   */
+  milestoneType: string;
+};
+
+/**
+ * Describes the message keska.epci.workspace.v1.MilestoneObject.
+ * Use `create(MilestoneObjectSchema)` to create a new message.
+ */
+export const MilestoneObjectSchema: GenMessage<MilestoneObject> = /*@__PURE__*/
+  messageDesc(file_keska_epci_workspace_v1_workspace, 48);
+
+/**
+ * @generated from message keska.epci.workspace.v1.DocumentObject
+ */
+export type DocumentObject = Message<"keska.epci.workspace.v1.DocumentObject"> & {
+  /**
+   * @generated from field: string doc_id = 1;
+   */
+  docId: string;
+
+  /**
+   * @generated from field: string status = 2;
+   */
+  status: string;
+
+  /**
+   * @generated from field: string project_title = 3;
+   */
+  projectTitle: string;
+};
+
+/**
+ * Describes the message keska.epci.workspace.v1.DocumentObject.
+ * Use `create(DocumentObjectSchema)` to create a new message.
+ */
+export const DocumentObjectSchema: GenMessage<DocumentObject> = /*@__PURE__*/
+  messageDesc(file_keska_epci_workspace_v1_workspace, 49);
+
+/**
+ * @generated from message keska.epci.workspace.v1.PurchaseOrderObject
+ */
+export type PurchaseOrderObject = Message<"keska.epci.workspace.v1.PurchaseOrderObject"> & {
+  /**
+   * @generated from field: string po_number = 1;
+   */
+  poNumber: string;
+
+  /**
+   * @generated from field: string purchaser = 2;
+   */
+  purchaser: string;
+
+  /**
+   * @generated from field: string po_date = 3;
+   */
+  poDate: string;
+
+  /**
+   * @generated from field: string status = 4;
+   */
+  status: string;
+};
+
+/**
+ * Describes the message keska.epci.workspace.v1.PurchaseOrderObject.
+ * Use `create(PurchaseOrderObjectSchema)` to create a new message.
+ */
+export const PurchaseOrderObjectSchema: GenMessage<PurchaseOrderObject> = /*@__PURE__*/
+  messageDesc(file_keska_epci_workspace_v1_workspace, 50);
+
+/**
+ * @generated from message keska.epci.workspace.v1.PurchaseOrderItemObject
+ */
+export type PurchaseOrderItemObject = Message<"keska.epci.workspace.v1.PurchaseOrderItemObject"> & {
+  /**
+   * @generated from field: string status = 1;
+   */
+  status: string;
+
+  /**
+   * @generated from field: double quantity = 2;
+   */
+  quantity: number;
+
+  /**
+   * @generated from field: string unit = 3;
+   */
+  unit: string;
+
+  /**
+   * @generated from field: string delivery_date = 4;
+   */
+  deliveryDate: string;
+};
+
+/**
+ * Describes the message keska.epci.workspace.v1.PurchaseOrderItemObject.
+ * Use `create(PurchaseOrderItemObjectSchema)` to create a new message.
+ */
+export const PurchaseOrderItemObjectSchema: GenMessage<PurchaseOrderItemObject> = /*@__PURE__*/
+  messageDesc(file_keska_epci_workspace_v1_workspace, 51);
+
+/**
+ * @generated from message keska.epci.workspace.v1.DiaryPostObject
+ */
+export type DiaryPostObject = Message<"keska.epci.workspace.v1.DiaryPostObject"> & {
+  /**
+   * @generated from field: string body = 1;
+   */
+  body: string;
+
+  /**
+   * @generated from field: string posted_on = 2;
+   */
+  postedOn: string;
+
+  /**
+   * @generated from field: string visibility = 3;
+   */
+  visibility: string;
+
+  /**
+   * @generated from field: string author = 4;
+   */
+  author: string;
+
+  /**
+   * @generated from field: repeated string related = 5;
+   */
+  related: string[];
+
+  /**
+   * @generated from field: repeated string tags = 6;
+   */
+  tags: string[];
+
+  /**
+   * @generated from field: int32 comment_count = 7;
+   */
+  commentCount: number;
+
+  /**
+   * @generated from field: string file_name = 8;
+   */
+  fileName: string;
+
+  /**
+   * @generated from field: int64 file_size_bytes = 9;
+   */
+  fileSizeBytes: bigint;
+};
+
+/**
+ * Describes the message keska.epci.workspace.v1.DiaryPostObject.
+ * Use `create(DiaryPostObjectSchema)` to create a new message.
+ */
+export const DiaryPostObjectSchema: GenMessage<DiaryPostObject> = /*@__PURE__*/
+  messageDesc(file_keska_epci_workspace_v1_workspace, 52);
+
+/**
+ * @generated from message keska.epci.workspace.v1.MaterialObject
+ */
+export type MaterialObject = Message<"keska.epci.workspace.v1.MaterialObject"> & {
+  /**
+   * @generated from field: double quantity = 1;
+   */
+  quantity: number;
+
+  /**
+   * @generated from field: string unit = 2;
+   */
+  unit: string;
+
+  /**
+   * @generated from field: string need_date = 3;
+   */
+  needDate: string;
+};
+
+/**
+ * Describes the message keska.epci.workspace.v1.MaterialObject.
+ * Use `create(MaterialObjectSchema)` to create a new message.
+ */
+export const MaterialObjectSchema: GenMessage<MaterialObject> = /*@__PURE__*/
+  messageDesc(file_keska_epci_workspace_v1_workspace, 53);
+
+/**
+ * @generated from message keska.epci.workspace.v1.RequisitionObject
+ */
+export type RequisitionObject = Message<"keska.epci.workspace.v1.RequisitionObject"> & {
+  /**
+   * @generated from field: string discipline = 1;
+   */
+  discipline: string;
+
+  /**
+   * @generated from field: string stage = 2;
+   */
+  stage: string;
+};
+
+/**
+ * Describes the message keska.epci.workspace.v1.RequisitionObject.
+ * Use `create(RequisitionObjectSchema)` to create a new message.
+ */
+export const RequisitionObjectSchema: GenMessage<RequisitionObject> = /*@__PURE__*/
+  messageDesc(file_keska_epci_workspace_v1_workspace, 54);
+
+/**
+ * @generated from message keska.epci.workspace.v1.EstimateLineObject
+ */
+export type EstimateLineObject = Message<"keska.epci.workspace.v1.EstimateLineObject"> & {
+  /**
+   * @generated from field: string discipline = 1;
+   */
+  discipline: string;
+
+  /**
+   * @generated from field: double hours = 2;
+   */
+  hours: number;
+
+  /**
+   * @generated from field: string status = 3;
+   */
+  status: string;
+};
+
+/**
+ * Describes the message keska.epci.workspace.v1.EstimateLineObject.
+ * Use `create(EstimateLineObjectSchema)` to create a new message.
+ */
+export const EstimateLineObjectSchema: GenMessage<EstimateLineObject> = /*@__PURE__*/
+  messageDesc(file_keska_epci_workspace_v1_workspace, 55);
+
+/**
+ * @generated from message keska.epci.workspace.v1.AttentionObject
+ */
+export type AttentionObject = Message<"keska.epci.workspace.v1.AttentionObject"> & {
+  /**
+   * @generated from field: string note = 1;
+   */
+  note: string;
+
+  /**
+   * @generated from field: string status = 2;
+   */
+  status: string;
+};
+
+/**
+ * Describes the message keska.epci.workspace.v1.AttentionObject.
+ * Use `create(AttentionObjectSchema)` to create a new message.
+ */
+export const AttentionObjectSchema: GenMessage<AttentionObject> = /*@__PURE__*/
+  messageDesc(file_keska_epci_workspace_v1_workspace, 56);
+
+/**
+ * @generated from message keska.epci.workspace.v1.StorageLocationObject
+ */
+export type StorageLocationObject = Message<"keska.epci.workspace.v1.StorageLocationObject"> & {
+  /**
+   * @generated from field: string code = 1;
+   */
+  code: string;
+
+  /**
+   * @generated from field: string plant_code = 2;
+   */
+  plantCode: string;
+};
+
+/**
+ * Describes the message keska.epci.workspace.v1.StorageLocationObject.
+ * Use `create(StorageLocationObjectSchema)` to create a new message.
+ */
+export const StorageLocationObjectSchema: GenMessage<StorageLocationObject> = /*@__PURE__*/
+  messageDesc(file_keska_epci_workspace_v1_workspace, 57);
+
+/**
+ * @generated from message keska.epci.workspace.v1.PlantObject
+ */
+export type PlantObject = Message<"keska.epci.workspace.v1.PlantObject"> & {
+  /**
+   * @generated from field: string code = 1;
+   */
+  code: string;
+};
+
+/**
+ * Describes the message keska.epci.workspace.v1.PlantObject.
+ * Use `create(PlantObjectSchema)` to create a new message.
+ */
+export const PlantObjectSchema: GenMessage<PlantObject> = /*@__PURE__*/
+  messageDesc(file_keska_epci_workspace_v1_workspace, 58);
+
+/**
+ * @generated from message keska.epci.workspace.v1.FrameAgreementObject
+ */
+export type FrameAgreementObject = Message<"keska.epci.workspace.v1.FrameAgreementObject"> & {
+  /**
+   * @generated from field: string agreement_number = 1;
+   */
+  agreementNumber: string;
+
+  /**
+   * @generated from field: string start_date = 2;
+   */
+  startDate: string;
+
+  /**
+   * @generated from field: string end_date = 3;
+   */
+  endDate: string;
+};
+
+/**
+ * Describes the message keska.epci.workspace.v1.FrameAgreementObject.
+ * Use `create(FrameAgreementObjectSchema)` to create a new message.
+ */
+export const FrameAgreementObjectSchema: GenMessage<FrameAgreementObject> = /*@__PURE__*/
+  messageDesc(file_keska_epci_workspace_v1_workspace, 59);
+
+/**
+ * @generated from message keska.epci.workspace.v1.AssetObject
+ */
+export type AssetObject = Message<"keska.epci.workspace.v1.AssetObject"> & {
+  /**
+   * @generated from field: string code = 1;
+   */
+  code: string;
+
+  /**
+   * @generated from field: string area = 2;
+   */
+  area: string;
+
+  /**
+   * @generated from field: string storage_code = 3;
+   */
+  storageCode: string;
+};
+
+/**
+ * Describes the message keska.epci.workspace.v1.AssetObject.
+ * Use `create(AssetObjectSchema)` to create a new message.
+ */
+export const AssetObjectSchema: GenMessage<AssetObject> = /*@__PURE__*/
+  messageDesc(file_keska_epci_workspace_v1_workspace, 60);
+
+/**
+ * @generated from message keska.epci.workspace.v1.NormLibraryObject
+ */
+export type NormLibraryObject = Message<"keska.epci.workspace.v1.NormLibraryObject"> & {
+  /**
+   * @generated from field: string code = 1;
+   */
+  code: string;
+};
+
+/**
+ * Describes the message keska.epci.workspace.v1.NormLibraryObject.
+ * Use `create(NormLibraryObjectSchema)` to create a new message.
+ */
+export const NormLibraryObjectSchema: GenMessage<NormLibraryObject> = /*@__PURE__*/
+  messageDesc(file_keska_epci_workspace_v1_workspace, 61);
+
+/**
+ * @generated from message keska.epci.workspace.v1.NormObject
+ */
+export type NormObject = Message<"keska.epci.workspace.v1.NormObject"> & {
+  /**
+   * @generated from field: string code = 1;
+   */
+  code: string;
+
+  /**
+   * @generated from field: string library_id = 2;
+   */
+  libraryId: string;
+
+  /**
+   * @generated from field: double hours_new = 3;
+   */
+  hoursNew: number;
+
+  /**
+   * @generated from field: double hours_existing = 4;
+   */
+  hoursExisting: number;
+};
+
+/**
+ * Describes the message keska.epci.workspace.v1.NormObject.
+ * Use `create(NormObjectSchema)` to create a new message.
+ */
+export const NormObjectSchema: GenMessage<NormObject> = /*@__PURE__*/
+  messageDesc(file_keska_epci_workspace_v1_workspace, 62);
+
+/**
+ * @generated from message keska.epci.workspace.v1.WorkPatternObject
+ */
+export type WorkPatternObject = Message<"keska.epci.workspace.v1.WorkPatternObject"> & {
+  /**
+   * @generated from field: double workday_hours = 1;
+   */
+  workdayHours: number;
+
+  /**
+   * @generated from field: string week_workdays = 2;
+   */
+  weekWorkdays: string;
+};
+
+/**
+ * Describes the message keska.epci.workspace.v1.WorkPatternObject.
+ * Use `create(WorkPatternObjectSchema)` to create a new message.
+ */
+export const WorkPatternObjectSchema: GenMessage<WorkPatternObject> = /*@__PURE__*/
+  messageDesc(file_keska_epci_workspace_v1_workspace, 63);
+
+/**
  * @generated from message keska.epci.workspace.v1.ChatMessage
  */
 export type ChatMessage = Message<"keska.epci.workspace.v1.ChatMessage"> & {
@@ -645,7 +1983,7 @@ export type ChatMessage = Message<"keska.epci.workspace.v1.ChatMessage"> & {
  * Use `create(ChatMessageSchema)` to create a new message.
  */
 export const ChatMessageSchema: GenMessage<ChatMessage> = /*@__PURE__*/
-  messageDesc(file_keska_epci_workspace_v1_workspace, 25);
+  messageDesc(file_keska_epci_workspace_v1_workspace, 64);
 
 /**
  * @generated from message keska.epci.workspace.v1.ListMessagesRequest
@@ -662,7 +2000,7 @@ export type ListMessagesRequest = Message<"keska.epci.workspace.v1.ListMessagesR
  * Use `create(ListMessagesRequestSchema)` to create a new message.
  */
 export const ListMessagesRequestSchema: GenMessage<ListMessagesRequest> = /*@__PURE__*/
-  messageDesc(file_keska_epci_workspace_v1_workspace, 26);
+  messageDesc(file_keska_epci_workspace_v1_workspace, 65);
 
 /**
  * @generated from message keska.epci.workspace.v1.ListMessagesResponse
@@ -679,7 +2017,7 @@ export type ListMessagesResponse = Message<"keska.epci.workspace.v1.ListMessages
  * Use `create(ListMessagesResponseSchema)` to create a new message.
  */
 export const ListMessagesResponseSchema: GenMessage<ListMessagesResponse> = /*@__PURE__*/
-  messageDesc(file_keska_epci_workspace_v1_workspace, 27);
+  messageDesc(file_keska_epci_workspace_v1_workspace, 66);
 
 /**
  * @generated from message keska.epci.workspace.v1.SendMessageRequest
@@ -701,7 +2039,7 @@ export type SendMessageRequest = Message<"keska.epci.workspace.v1.SendMessageReq
  * Use `create(SendMessageRequestSchema)` to create a new message.
  */
 export const SendMessageRequestSchema: GenMessage<SendMessageRequest> = /*@__PURE__*/
-  messageDesc(file_keska_epci_workspace_v1_workspace, 28);
+  messageDesc(file_keska_epci_workspace_v1_workspace, 67);
 
 /**
  * @generated from message keska.epci.workspace.v1.SendMessageResponse
@@ -723,7 +2061,7 @@ export type SendMessageResponse = Message<"keska.epci.workspace.v1.SendMessageRe
  * Use `create(SendMessageResponseSchema)` to create a new message.
  */
 export const SendMessageResponseSchema: GenMessage<SendMessageResponse> = /*@__PURE__*/
-  messageDesc(file_keska_epci_workspace_v1_workspace, 29);
+  messageDesc(file_keska_epci_workspace_v1_workspace, 68);
 
 /**
  * @generated from message keska.epci.workspace.v1.Document
@@ -755,7 +2093,7 @@ export type Document = Message<"keska.epci.workspace.v1.Document"> & {
  * Use `create(DocumentSchema)` to create a new message.
  */
 export const DocumentSchema: GenMessage<Document> = /*@__PURE__*/
-  messageDesc(file_keska_epci_workspace_v1_workspace, 30);
+  messageDesc(file_keska_epci_workspace_v1_workspace, 69);
 
 /**
  * @generated from message keska.epci.workspace.v1.ListDocumentsRequest
@@ -768,7 +2106,7 @@ export type ListDocumentsRequest = Message<"keska.epci.workspace.v1.ListDocument
  * Use `create(ListDocumentsRequestSchema)` to create a new message.
  */
 export const ListDocumentsRequestSchema: GenMessage<ListDocumentsRequest> = /*@__PURE__*/
-  messageDesc(file_keska_epci_workspace_v1_workspace, 31);
+  messageDesc(file_keska_epci_workspace_v1_workspace, 70);
 
 /**
  * @generated from message keska.epci.workspace.v1.ListDocumentsResponse
@@ -785,7 +2123,7 @@ export type ListDocumentsResponse = Message<"keska.epci.workspace.v1.ListDocumen
  * Use `create(ListDocumentsResponseSchema)` to create a new message.
  */
 export const ListDocumentsResponseSchema: GenMessage<ListDocumentsResponse> = /*@__PURE__*/
-  messageDesc(file_keska_epci_workspace_v1_workspace, 32);
+  messageDesc(file_keska_epci_workspace_v1_workspace, 71);
 
 /**
  * @generated from message keska.epci.workspace.v1.GetDocumentRequest
@@ -802,7 +2140,7 @@ export type GetDocumentRequest = Message<"keska.epci.workspace.v1.GetDocumentReq
  * Use `create(GetDocumentRequestSchema)` to create a new message.
  */
 export const GetDocumentRequestSchema: GenMessage<GetDocumentRequest> = /*@__PURE__*/
-  messageDesc(file_keska_epci_workspace_v1_workspace, 33);
+  messageDesc(file_keska_epci_workspace_v1_workspace, 72);
 
 /**
  * @generated from message keska.epci.workspace.v1.UpdateDocumentRequest
@@ -824,7 +2162,7 @@ export type UpdateDocumentRequest = Message<"keska.epci.workspace.v1.UpdateDocum
  * Use `create(UpdateDocumentRequestSchema)` to create a new message.
  */
 export const UpdateDocumentRequestSchema: GenMessage<UpdateDocumentRequest> = /*@__PURE__*/
-  messageDesc(file_keska_epci_workspace_v1_workspace, 34);
+  messageDesc(file_keska_epci_workspace_v1_workspace, 73);
 
 /**
  * @generated from enum keska.epci.workspace.v1.ChatRole
@@ -982,6 +2320,169 @@ export const WorkModuleSchema: GenEnum<WorkModule> = /*@__PURE__*/
   enumDesc(file_keska_epci_workspace_v1_workspace, 4);
 
 /**
+ * @generated from enum keska.epci.workspace.v1.PlanNodeKind
+ */
+export enum PlanNodeKind {
+  /**
+   * @generated from enum value: PLAN_NODE_UNSPECIFIED = 0;
+   */
+  PLAN_NODE_UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: PLAN_NODE_PROJECT = 1;
+   */
+  PLAN_NODE_PROJECT = 1,
+
+  /**
+   * @generated from enum value: PLAN_NODE_PHASE = 2;
+   */
+  PLAN_NODE_PHASE = 2,
+
+  /**
+   * @generated from enum value: PLAN_NODE_ACTIVITY = 3;
+   */
+  PLAN_NODE_ACTIVITY = 3,
+
+  /**
+   * @generated from enum value: PLAN_NODE_TASK = 4;
+   */
+  PLAN_NODE_TASK = 4,
+
+  /**
+   * @generated from enum value: PLAN_NODE_MILESTONE = 5;
+   */
+  PLAN_NODE_MILESTONE = 5,
+
+  /**
+   * @generated from enum value: PLAN_NODE_ACTIVITY_GROUP = 6;
+   */
+  PLAN_NODE_ACTIVITY_GROUP = 6,
+}
+
+/**
+ * Describes the enum keska.epci.workspace.v1.PlanNodeKind.
+ */
+export const PlanNodeKindSchema: GenEnum<PlanNodeKind> = /*@__PURE__*/
+  enumDesc(file_keska_epci_workspace_v1_workspace, 5);
+
+/**
+ * @generated from enum keska.epci.workspace.v1.LibraryKind
+ */
+export enum LibraryKind {
+  /**
+   * @generated from enum value: LIBRARY_KIND_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: LIBRARY_KIND_PHASE = 1;
+   */
+  PHASE = 1,
+
+  /**
+   * @generated from enum value: LIBRARY_KIND_ACTIVITY_GROUP = 2;
+   */
+  ACTIVITY_GROUP = 2,
+
+  /**
+   * @generated from enum value: LIBRARY_KIND_ACTIVITY = 3;
+   */
+  ACTIVITY = 3,
+
+  /**
+   * @generated from enum value: LIBRARY_KIND_TASK = 4;
+   */
+  TASK = 4,
+
+  /**
+   * @generated from enum value: LIBRARY_KIND_WORKORDER = 5;
+   */
+  WORKORDER = 5,
+
+  /**
+   * @generated from enum value: LIBRARY_KIND_DELIVERABLE = 6;
+   */
+  DELIVERABLE = 6,
+
+  /**
+   * @generated from enum value: LIBRARY_KIND_MILESTONE = 7;
+   */
+  MILESTONE = 7,
+
+  /**
+   * @generated from enum value: LIBRARY_KIND_DOCUMENT = 8;
+   */
+  DOCUMENT = 8,
+
+  /**
+   * @generated from enum value: LIBRARY_KIND_PURCHASE_ORDER = 9;
+   */
+  PURCHASE_ORDER = 9,
+
+  /**
+   * @generated from enum value: LIBRARY_KIND_PURCHASE_ORDER_ITEM = 10;
+   */
+  PURCHASE_ORDER_ITEM = 10,
+}
+
+/**
+ * Describes the enum keska.epci.workspace.v1.LibraryKind.
+ */
+export const LibraryKindSchema: GenEnum<LibraryKind> = /*@__PURE__*/
+  enumDesc(file_keska_epci_workspace_v1_workspace, 6);
+
+/**
+ * @generated from enum keska.epci.workspace.v1.CompanyCatalogKind
+ */
+export enum CompanyCatalogKind {
+  /**
+   * @generated from enum value: COMPANY_CATALOG_UNSPECIFIED = 0;
+   */
+  COMPANY_CATALOG_UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: COMPANY_CATALOG_STORAGE = 1;
+   */
+  COMPANY_CATALOG_STORAGE = 1,
+
+  /**
+   * @generated from enum value: COMPANY_CATALOG_PLANT = 2;
+   */
+  COMPANY_CATALOG_PLANT = 2,
+
+  /**
+   * @generated from enum value: COMPANY_CATALOG_FRAME = 3;
+   */
+  COMPANY_CATALOG_FRAME = 3,
+
+  /**
+   * @generated from enum value: COMPANY_CATALOG_ASSET = 4;
+   */
+  COMPANY_CATALOG_ASSET = 4,
+
+  /**
+   * @generated from enum value: COMPANY_CATALOG_NORM_LIBRARY = 5;
+   */
+  COMPANY_CATALOG_NORM_LIBRARY = 5,
+
+  /**
+   * @generated from enum value: COMPANY_CATALOG_NORM = 6;
+   */
+  COMPANY_CATALOG_NORM = 6,
+
+  /**
+   * @generated from enum value: COMPANY_CATALOG_WORK_PATTERN = 7;
+   */
+  COMPANY_CATALOG_WORK_PATTERN = 7,
+}
+
+/**
+ * Describes the enum keska.epci.workspace.v1.CompanyCatalogKind.
+ */
+export const CompanyCatalogKindSchema: GenEnum<CompanyCatalogKind> = /*@__PURE__*/
+  enumDesc(file_keska_epci_workspace_v1_workspace, 7);
+
+/**
  * @generated from service keska.epci.workspace.v1.ThreadService
  */
 export const ThreadService: GenService<{
@@ -1079,6 +2580,62 @@ export const NavigationService: GenService<{
     methodKind: "unary";
     input: typeof ListWorkItemsRequestSchema;
     output: typeof ListWorkItemsResponseSchema;
+  },
+  /**
+   * @generated from rpc keska.epci.workspace.v1.NavigationService.UpdateWorkItemStatus
+   */
+  updateWorkItemStatus: {
+    methodKind: "unary";
+    input: typeof UpdateWorkItemStatusRequestSchema;
+    output: typeof WorkItemSchema;
+  },
+  /**
+   * @generated from rpc keska.epci.workspace.v1.NavigationService.GetMasterPlan
+   */
+  getMasterPlan: {
+    methodKind: "unary";
+    input: typeof GetMasterPlanRequestSchema;
+    output: typeof PlanScheduleSchema;
+  },
+  /**
+   * @generated from rpc keska.epci.workspace.v1.NavigationService.GetProjectPlan
+   */
+  getProjectPlan: {
+    methodKind: "unary";
+    input: typeof GetProjectPlanRequestSchema;
+    output: typeof PlanScheduleSchema;
+  },
+  /**
+   * @generated from rpc keska.epci.workspace.v1.NavigationService.ListLibraryRecords
+   */
+  listLibraryRecords: {
+    methodKind: "unary";
+    input: typeof ListLibraryRecordsRequestSchema;
+    output: typeof ListLibraryRecordsResponseSchema;
+  },
+  /**
+   * @generated from rpc keska.epci.workspace.v1.NavigationService.ListWorkflows
+   */
+  listWorkflows: {
+    methodKind: "unary";
+    input: typeof ListWorkflowsRequestSchema;
+    output: typeof ListWorkflowsResponseSchema;
+  },
+  /**
+   * @generated from rpc keska.epci.workspace.v1.NavigationService.GetWorkflow
+   */
+  getWorkflow: {
+    methodKind: "unary";
+    input: typeof GetWorkflowRequestSchema;
+    output: typeof WorkflowSchema;
+  },
+  /**
+   * @generated from rpc keska.epci.workspace.v1.NavigationService.ListCompanyCatalog
+   */
+  listCompanyCatalog: {
+    methodKind: "unary";
+    input: typeof ListCompanyCatalogRequestSchema;
+    output: typeof ListCompanyCatalogResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_keska_epci_workspace_v1_workspace, 1);

@@ -3,20 +3,41 @@ import { createClient } from '@connectrpc/connect';
 import { createConnectTransport } from '@connectrpc/connect-web';
 import {
 	ChatRole,
+	CompanyCatalogKind,
+	type CompanyObject,
+	type CompanyObjectType,
 	DocumentService,
+	LibraryKind,
+	type LibraryObject,
+	type LibraryObjectType,
 	MessageService,
+	type ModuleObject,
 	NavigationService,
 	OverviewKind,
+	PlanNodeKind,
 	type ProtoChatMessage,
 	type ProtoDocument,
 	type ProtoOverview,
 	type ProtoThread,
-	type ProtoWorkItem,
-	type ProtoWorkModuleView,
 	ThreadParentKind as ProtoThreadParentKind,
-	ThreadService,
+	type ProtoWorkItem,
 	WorkModule as ProtoWorkModule,
+	type ProtoWorkModuleView,
 	WorkScopeKind as ProtoWorkScopeKind,
+	ThreadService,
+} from '@epci/proto';
+import { fromProtoObject } from './fromObject';
+
+export type {
+	Attention,
+	CompanyObject,
+	DiaryPost,
+	EstimateLine,
+	LibraryObject,
+	MaterialItem,
+	ModuleObject,
+	Requisition,
+	WorkspaceObject,
 } from '@epci/proto';
 
 export type ThreadParentKind = 'unspecified' | 'project' | 'phase';
@@ -39,6 +60,7 @@ export type GlobalScreen = {
 export type Project = {
 	id: string;
 	title: string;
+	frameAgreementId: string;
 };
 
 export type Phase = {
@@ -90,6 +112,7 @@ export type WorkModuleView = {
 	description: string;
 	metrics: WorkModuleMetric[];
 	rows: WorkModuleRow[];
+	objects: ModuleObject[];
 };
 
 export type OverviewTarget =
@@ -131,7 +154,60 @@ export type WorkspaceClient = {
 	getOverview: (target: OverviewTarget) => Promise<Overview>;
 	getWorkModule: (scope: WorkScope, module: WorkModuleId) => Promise<WorkModuleView>;
 	listWorkItems: () => Promise<WorkItem[]>;
+	updateWorkItemStatus: (id: string, status: string) => Promise<WorkItem>;
+	getMasterPlan: (frameAgreementId: string) => Promise<PlanNode[]>;
+	getProjectPlan: (scope: WorkScope) => Promise<PlanNode[]>;
+	listLibraryRecords: (scope: WorkScope, kind: LibraryKindName) => Promise<LibraryRecord[]>;
+	listWorkflows: () => Promise<WorkflowSummary[]>;
+	getWorkflow: (id: string) => Promise<Workflow>;
+	listCompanyCatalog: (kind: CompanyKindName) => Promise<CompanyRecord[]>;
 };
+
+export type PlanNodeKindName = 'project' | 'phase' | 'activity-group' | 'activity' | 'task' | 'milestone';
+
+export type PlanNode = {
+	id: string;
+	parentId: string;
+	kind: PlanNodeKindName;
+	title: string;
+	discipline: string;
+	assignee: string;
+	startDate: string;
+	endDate: string;
+	plannedHours: number;
+	actualHours: number;
+	earnedHours: number;
+	plannedPercent: number;
+	actualPercent: number;
+	projectId: string;
+	phaseId: string;
+};
+
+export type LibraryKindName = LibraryObjectType;
+export type LibraryRecord = LibraryObject;
+
+export type WorkflowSummary = { id: string; title: string; objectType: string };
+export type WorkflowField = { name: string; type: string; usedBy: number };
+export type WorkflowStep = {
+	id: string;
+	parentId: string;
+	title: string;
+	type: string;
+	owner: string;
+	repeatForEach: string;
+	includeWhen: string;
+	deps: string;
+};
+export type Workflow = WorkflowSummary & {
+	description: string;
+	markdown: string;
+	inputs: WorkflowField[];
+	conditions: WorkflowField[];
+	steps: WorkflowStep[];
+};
+
+export type CompanyKindName = CompanyObjectType;
+export type CompanyRecord = CompanyObject;
 
 export function createWorkspaceClient(options: {
 	baseUrl: string;
@@ -209,7 +285,11 @@ export function createWorkspaceClient(options: {
 		},
 		async listProjects() {
 			const response = await navigation.listProjects({});
-			return response.projects.map((project) => ({ id: project.id, title: project.title }));
+			return response.projects.map((project) => ({
+				id: project.id,
+				title: project.title,
+				frameAgreementId: project.frameAgreementId,
+			}));
 		},
 		async listPhases(projectId) {
 			const response = await navigation.listPhases({ projectId });
@@ -232,6 +312,64 @@ export function createWorkspaceClient(options: {
 		async listWorkItems() {
 			const response = await navigation.listWorkItems({});
 			return response.items.map(toWorkItem);
+		},
+		async updateWorkItemStatus(id, status) {
+			return toWorkItem(await navigation.updateWorkItemStatus({ id, status }));
+		},
+		async getMasterPlan(frameAgreementId) {
+			const response = await navigation.getMasterPlan({ frameAgreementId });
+			return response.nodes.map(toPlanNode);
+		},
+		async getProjectPlan(scope) {
+			const response = await navigation.getProjectPlan({
+				scopeKind:
+					scope.kind === 'project' ? ProtoWorkScopeKind.WORK_SCOPE_PROJECT : ProtoWorkScopeKind.WORK_SCOPE_PHASE,
+				id: scope.id,
+			});
+			return response.nodes.map(toPlanNode);
+		},
+		async listLibraryRecords(scope, kind) {
+			const response = await navigation.listLibraryRecords({
+				scopeKind:
+					scope.kind === 'project' ? ProtoWorkScopeKind.WORK_SCOPE_PROJECT : ProtoWorkScopeKind.WORK_SCOPE_PHASE,
+				id: scope.id,
+				kind: toProtoLibraryKind(kind),
+			});
+			return response.objects.map(fromProtoObject) as LibraryRecord[];
+		},
+		async listWorkflows() {
+			const response = await navigation.listWorkflows({});
+			return response.workflows.map((workflow) => ({
+				id: workflow.id,
+				title: workflow.title,
+				objectType: workflow.objectType,
+			}));
+		},
+		async getWorkflow(id) {
+			const workflow = await navigation.getWorkflow({ id });
+			return {
+				id: workflow.id,
+				title: workflow.title,
+				objectType: workflow.objectType,
+				description: workflow.description,
+				markdown: workflow.markdown,
+				inputs: workflow.inputs.map((field) => ({ name: field.name, type: field.type, usedBy: field.usedBy })),
+				conditions: workflow.conditions.map((field) => ({ name: field.name, type: field.type, usedBy: field.usedBy })),
+				steps: workflow.steps.map((step) => ({
+					id: step.id,
+					parentId: step.parentId,
+					title: step.title,
+					type: step.type,
+					owner: step.owner,
+					repeatForEach: step.repeatForEach,
+					includeWhen: step.includeWhen,
+					deps: step.deps,
+				})),
+			};
+		},
+		async listCompanyCatalog(kind) {
+			const response = await navigation.listCompanyCatalog({ kind: toProtoCompanyKind(kind) });
+			return response.objects.map(fromProtoObject) as CompanyRecord[];
 		},
 		async getWorkModule(scope, module) {
 			return toWorkModule(
@@ -298,12 +436,110 @@ function toWorkItem(item: ProtoWorkItem): WorkItem {
 	};
 }
 
+function toPlanNode(node: {
+	id: string;
+	parentId: string;
+	kind: PlanNodeKind;
+	title: string;
+	discipline: string;
+	assignee: string;
+	startDate: string;
+	endDate: string;
+	plannedHours: number;
+	actualHours: number;
+	earnedHours: number;
+	plannedPercent: number;
+	actualPercent: number;
+	projectId: string;
+	phaseId: string;
+}): PlanNode {
+	return {
+		id: node.id,
+		parentId: node.parentId,
+		kind: fromPlanKind(node.kind),
+		title: node.title,
+		discipline: node.discipline,
+		assignee: node.assignee,
+		startDate: node.startDate,
+		endDate: node.endDate,
+		plannedHours: node.plannedHours,
+		actualHours: node.actualHours,
+		earnedHours: node.earnedHours,
+		plannedPercent: node.plannedPercent,
+		actualPercent: node.actualPercent,
+		projectId: node.projectId,
+		phaseId: node.phaseId,
+	};
+}
+
+function fromPlanKind(kind: PlanNodeKind): PlanNodeKindName {
+	switch (kind) {
+		case PlanNodeKind.PLAN_NODE_PHASE:
+			return 'phase';
+		case PlanNodeKind.PLAN_NODE_ACTIVITY_GROUP:
+			return 'activity-group';
+		case PlanNodeKind.PLAN_NODE_ACTIVITY:
+			return 'activity';
+		case PlanNodeKind.PLAN_NODE_TASK:
+			return 'task';
+		case PlanNodeKind.PLAN_NODE_MILESTONE:
+			return 'milestone';
+		default:
+			return 'project';
+	}
+}
+
+function toProtoLibraryKind(kind: LibraryKindName): LibraryKind {
+	switch (kind) {
+		case 'phase':
+			return LibraryKind.PHASE;
+		case 'activity-group':
+			return LibraryKind.ACTIVITY_GROUP;
+		case 'activity':
+			return LibraryKind.ACTIVITY;
+		case 'task':
+			return LibraryKind.TASK;
+		case 'workorder':
+			return LibraryKind.WORKORDER;
+		case 'deliverable':
+			return LibraryKind.DELIVERABLE;
+		case 'milestone':
+			return LibraryKind.MILESTONE;
+		case 'document':
+			return LibraryKind.DOCUMENT;
+		case 'purchase-order':
+			return LibraryKind.PURCHASE_ORDER;
+		case 'purchase-order-item':
+			return LibraryKind.PURCHASE_ORDER_ITEM;
+	}
+}
+
+function toProtoCompanyKind(kind: CompanyKindName): CompanyCatalogKind {
+	switch (kind) {
+		case 'storage':
+			return CompanyCatalogKind.COMPANY_CATALOG_STORAGE;
+		case 'plant':
+			return CompanyCatalogKind.COMPANY_CATALOG_PLANT;
+		case 'frame':
+			return CompanyCatalogKind.COMPANY_CATALOG_FRAME;
+		case 'asset':
+			return CompanyCatalogKind.COMPANY_CATALOG_ASSET;
+		case 'norm-library':
+			return CompanyCatalogKind.COMPANY_CATALOG_NORM_LIBRARY;
+		case 'norm':
+			return CompanyCatalogKind.COMPANY_CATALOG_NORM;
+		case 'work-pattern':
+			return CompanyCatalogKind.COMPANY_CATALOG_WORK_PATTERN;
+	}
+}
+
 function toWorkModule(view: ProtoWorkModuleView): WorkModuleView {
 	return {
 		module: fromProtoWorkModule(view.module),
 		description: view.description,
 		metrics: view.metrics.map((metric) => ({ label: metric.label, value: metric.value, hint: metric.hint })),
 		rows: view.rows.map((row) => ({ id: row.id, title: row.title, detail: row.detail, status: row.status })),
+		objects: view.objects.map(fromProtoObject) as ModuleObject[],
 	};
 }
 

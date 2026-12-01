@@ -1,6 +1,7 @@
+import { keskaCanvasVitePlugin } from '@keska/canvas/vite';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import type { UserConfig } from 'vite';
+import type { PluginOption, UserConfig } from 'vite';
 import { devProxy } from '../../devProxy';
 import { keskaAuthCoreCompat } from './keska-auth-core-compat';
 
@@ -9,7 +10,7 @@ export const RENDERER_DEV_PORT = 8790;
 const KESKA_DEV_HOST = 'epci.app.keska.dev';
 
 export function rendererVitePlugins() {
-	return [react(), tailwindcss(), keskaAuthCoreCompat()];
+	return [react(), tailwindcss(), keskaAuthCoreCompat(), keskaCanvasVitePlugin() as PluginOption];
 }
 
 export const rendererOptimizeDeps: UserConfig['optimizeDeps'] = {

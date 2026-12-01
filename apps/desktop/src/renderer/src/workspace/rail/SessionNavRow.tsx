@@ -1,5 +1,5 @@
 import type { Thread } from '@epci/client';
-import { Icon, cn } from '@keska/ui';
+import { cn, Icon } from '@keska/ui';
 import { useEffect, useRef, useState } from 'react';
 import { SESSION_ICON } from '../sidebarIcons';
 import { NavActionButton } from './NavActionButton';
@@ -55,10 +55,7 @@ export function SessionNavRow({
 			<div className="keska-rail-nav__row">
 				{editing ? (
 					<div
-						className={cn(
-							'keska-rail-nav__item keska-rail-nav__item--inactive',
-							nested && 'keska-rail-nav__item--sub',
-						)}
+						className={cn('keska-rail-nav__item keska-rail-nav__item--inactive', nested && 'keska-rail-nav__item--sub')}
 					>
 						<span className="keska-rail-nav__item-icon">
 							<Icon aria-hidden name={SESSION_ICON} size={16} strokeWidth={1.5} className="text-current" />

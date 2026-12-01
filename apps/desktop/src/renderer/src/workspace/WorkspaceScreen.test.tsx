@@ -1,18 +1,36 @@
-import type { ChatMessage, Document, GlobalScreen, Phase, Project, Thread, WorkItem, WorkModuleId, WorkModuleView, WorkScope, WorkspaceClient } from '@epci/client';
+import type {
+	ChatMessage,
+	Document,
+	GlobalScreen,
+	Phase,
+	Project,
+	Thread,
+	WorkItem,
+	WorkModuleId,
+	WorkModuleView,
+	WorkScope,
+	WorkspaceClient,
+} from '@epci/client';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('@keska/canvas', () => ({
+	Gantt: () => <div data-testid="plan-gantt" />,
+	KCanvas: () => <div data-testid="workflow-canvas" />,
+	chromeHeaderDynamicObjectNode: (node: { id: string }) => node,
+}));
+
 import { WorkspaceScreen } from './WorkspaceScreen';
+import { workspaceClient } from './workspaceClient';
 
 const globalScreens: GlobalScreen[] = [
 	{ id: 'global-my-work', title: 'My Work' },
 	{ id: 'global-master-plan', title: 'Master Plan' },
 ];
 
-const projects: Project[] = [{ id: 'project-1', title: 'Refinery turnaround' }];
+const projects: Project[] = [{ id: 'project-1', title: 'Refinery turnaround', frameAgreementId: 'frame-refining' }];
 
-const phases: Phase[] = [
-	{ id: 'phase-planning', projectId: 'project-1', title: 'Planning', sortOrder: 1 },
-];
+const phases: Phase[] = [{ id: 'phase-planning', projectId: 'project-1', title: 'Planning', sortOrder: 1 }];
 
 const threads: Thread[] = [
 	{
@@ -63,7 +81,7 @@ function createFakeClient(): WorkspaceClient {
 		...threads.find((thread) => thread.id === id)!,
 		archivedAtUnixMs: 99,
 	}));
-	return {
+	return workspaceClient({
 		listThreads: vi.fn(async () => threads),
 		getThread: vi.fn(async (id: string) => {
 			const thread = threads.find((item) => item.id === id);
@@ -101,31 +119,75 @@ function createFakeClient(): WorkspaceClient {
 			title: target.kind === 'global' ? 'My Work' : 'Overview',
 			body: 'Overview body',
 		})),
-		listWorkItems: vi.fn(async (): Promise<WorkItem[]> => [
+		updateWorkItemStatus: vi.fn(async (id: string, status: string) => ({
+			id,
+			title: 'Issue blind list',
+			projectTitle: 'Refinery turnaround',
+			priority: 'Medium',
+			status,
+			startDate: '2026-11-05',
+			endDate: '2026-11-30',
+			createdBy: 'Richard Stahl',
+			assignee: 'Richard Stahl',
+			assigned: true,
+			following: false,
+		})),
+		listWorkItems: vi.fn(
+			async (): Promise<WorkItem[]> => [
+				{
+					id: 'work-blinds',
+					title: 'Issue blind list',
+					projectTitle: 'Refinery turnaround',
+					priority: 'Medium',
+					status: 'Pending',
+					startDate: '2026-11-05',
+					endDate: '2026-11-30',
+					createdBy: 'Richard Stahl',
+					assignee: 'Richard Stahl',
+					assigned: true,
+					following: false,
+				},
+			],
+		),
+		getMasterPlan: vi.fn(async () => []),
+		getProjectPlan: vi.fn(async () => [
 			{
-				id: 'work-blinds',
-				title: 'Issue blind list',
-				projectTitle: 'Refinery turnaround',
-				priority: 'Medium',
-				status: 'Pending',
-				startDate: '2026-11-05',
-				endDate: '2026-11-30',
-				createdBy: 'Richard Stahl',
-				assignee: 'Richard Stahl',
-				assigned: true,
-				following: false,
+				id: 'node-weld',
+				parentId: 'phase-planning',
+				kind: 'activity' as const,
+				title: 'Weld packs',
+				discipline: 'Welding',
+				assignee: 'Gil Ben Moshe',
+				startDate: '2026-05-01',
+				endDate: '2026-06-01',
+				plannedHours: 4000,
+				actualHours: 1500,
+				earnedHours: 1500,
+				plannedPercent: 40,
+				actualPercent: 38,
+				projectId: 'project-1',
+				phaseId: 'phase-planning',
 			},
 		]),
-		getWorkModule: vi.fn(async (scope: WorkScope, module: WorkModuleId): Promise<WorkModuleView> => ({
-			module,
-			description: `${scope.kind} ${module} body`,
-			metrics: module === 'overview' ? [{ label: 'Activities', value: '2', hint: 'In this phase' }] : [],
-			rows:
-				module === 'plan'
-					? [{ id: 'plan-iso', title: 'Isolation checklist', detail: '2,400 h planned', status: '60%' }]
-					: [],
-		})),
-	};
+		listLibraryRecords: vi.fn(async () => []),
+		listWorkflows: vi.fn(async () => []),
+		getWorkflow: vi.fn(async () => {
+			throw new Error('missing workflow');
+		}),
+		listCompanyCatalog: vi.fn(async () => []),
+		getWorkModule: vi.fn(
+			async (scope: WorkScope, module: WorkModuleId): Promise<WorkModuleView> => ({
+				module,
+				description: `${scope.kind} ${module} body`,
+				metrics: module === 'overview' ? [{ label: 'Activities', value: '2', hint: 'In this phase' }] : [],
+				rows:
+					module === 'plan'
+						? [{ id: 'plan-iso', title: 'Isolation checklist', detail: '2,400 h planned', status: '60%' }]
+						: [],
+				objects: [],
+			}),
+		),
+	});
 }
 
 describe('WorkspaceScreen', () => {
@@ -133,33 +195,35 @@ describe('WorkspaceScreen', () => {
 		const client = createFakeClient();
 		render(<WorkspaceScreen client={client} sessionLabel="operator@plant.example" onLogout={async () => {}} />);
 
-		expect((await screen.findByRole('navigation', { name: 'Location' })).textContent).toContain('All Projects');
 		expect((await screen.findByRole('navigation', { name: 'Location' })).textContent).toContain('My Work');
-		const board = await screen.findByRole('radio', { name: 'Board' });
+		const board = await screen.findByRole('tab', { name: 'Board' });
 		expect(board.closest('header')).toBeTruthy();
-		const filter = await screen.findByRole('button', { name: 'Filter' });
-		expect(filter.closest('header')).toBeNull();
+		const filters = await screen.findAllByRole('button', { name: 'Filter' });
+		expect(filters.length).toBeGreaterThan(0);
+		expect(filters.every((button) => button.closest('header') === null)).toBe(true);
 		expect(screen.getByRole('combobox', { name: 'Group' }).closest('header')).toBeNull();
 		expect(await screen.findByText('Issue blind list')).toBeTruthy();
-		expect(await screen.findByRole('button', { name: 'My Work' })).toBeTruthy();
+		expect(
+			screen.getByRole('button', { name: /^My Work/ }).querySelector('.keska-rail-nav__item-badge')?.textContent,
+		).toBe('1');
+		expect(await screen.findByText('Merer AI')).toBeTruthy();
+		expect(await screen.findByRole('button', { name: /^My Work/ })).toBeTruthy();
 		expect(await screen.findByRole('button', { name: 'Expand Planning' })).toBeTruthy();
 
 		fireEvent.click(await screen.findByRole('button', { name: 'Planning' }));
 		await waitFor(() => {
 			expect(client.getWorkModule).toHaveBeenCalledWith({ kind: 'phase', id: 'phase-planning' }, 'overview');
 		});
-		expect((await screen.findByRole('navigation', { name: 'Location' })).textContent).toContain('Refinery turnaround');
-		expect((await screen.findByRole('navigation', { name: 'Location' })).textContent).toContain('Planning');
-		expect((await screen.findByRole('navigation', { name: 'Location' })).textContent).toContain('Overview');
-		expect(screen.queryByRole('radio', { name: 'Board' })).toBeNull();
-		expect(screen.getByRole('combobox', { name: 'Module' }).textContent).toContain('Overview');
-		expect(await screen.findByText('Activities')).toBeTruthy();
-
-		fireEvent.click(screen.getByRole('combobox', { name: 'Module' }));
-		expect(await screen.findByRole('option', { name: 'Plan' })).toBeTruthy();
-		expect(screen.queryByRole('option', { name: 'Diary' })).toBeNull();
-		fireEvent.keyDown(screen.getByRole('combobox', { name: 'Module' }), { key: 'Escape' });
-
+		const phasePath = await screen.findByRole('navigation', { name: 'Location' });
+		expect(phasePath.textContent).toContain('Planning');
+		expect(phasePath.textContent).toContain('Overview');
+		expect(phasePath.textContent).not.toContain('Refinery turnaround');
+		expect(screen.queryByRole('tab', { name: 'Board' })).toBeNull();
+		expect(screen.getByRole('tab', { name: 'Overview' })).toBeTruthy();
+		expect(screen.getByRole('tab', { name: 'Plan' })).toBeTruthy();
+		expect(screen.queryByRole('tab', { name: 'Diary' })).toBeNull();
+		expect(await screen.findByText('Need attention')).toBeTruthy();
+		expect(await screen.findByText('Weld packs')).toBeTruthy();
 		fireEvent.click(await screen.findByRole('button', { name: 'Isolation checklist' }));
 		expect((await screen.findByRole('navigation', { name: 'Location' })).textContent).toContain('Planning');
 		expect((await screen.findByRole('navigation', { name: 'Location' })).textContent).toContain('Isolation checklist');

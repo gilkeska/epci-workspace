@@ -1,12 +1,14 @@
-import type { GlobalScreen, Phase, Project, Thread } from '@epci/client';
+import type { GlobalScreen, Phase, Project, Thread, WorkItem } from '@epci/client';
 import {
+	cn,
 	KESKA_RAIL_NAV,
 	KESKA_RAIL_NAV_EXPANDED,
+	KeskaRailNavBrand,
 	KeskaTopBarAccountMenu,
 	ScrollArea,
-	cn,
 } from '@keska/ui';
 import { buildWorkspaceNavTree } from './buildWorkspaceNavTree';
+import { openAssignedCount } from './openWork';
 import { GlobalNavRow } from './rail/GlobalNavRow';
 import { PhaseNavGroup } from './rail/PhaseNavGroup';
 import { ProjectNavRow } from './rail/ProjectNavRow';
@@ -15,14 +17,15 @@ import { RailSectionHeader } from './rail/RailSectionHeader';
 import { SessionNavRow } from './rail/SessionNavRow';
 import { useRailNavCollapseState } from './rail/useRailNavCollapseState';
 import { GLOBAL_SCREEN_ICONS } from './sidebarIcons';
-import type { WorkspaceSelection } from './workspaceSelection';
 import { selectionToNavId } from './workspaceNavIds';
+import type { WorkspaceSelection } from './workspaceSelection';
 
 export type WorkspaceSidebarProps = {
 	globalScreens: GlobalScreen[];
 	projects: Project[];
 	phases: Phase[];
 	threads: Thread[];
+	workItems: WorkItem[];
 	projectId: string;
 	projectTitle: string;
 	selection: WorkspaceSelection;
@@ -40,6 +43,7 @@ export function WorkspaceSidebar({
 	projects,
 	phases,
 	threads,
+	workItems,
 	projectId,
 	projectTitle,
 	selection,
@@ -53,10 +57,15 @@ export function WorkspaceSidebar({
 }: WorkspaceSidebarProps) {
 	const activeNavId = selectionToNavId(selection);
 	const tree = buildWorkspaceNavTree(threads, projectId, phases);
+	const openWork = openAssignedCount(workItems);
 	const collapse = useRailNavCollapseState({ activeNavId, projectId, phases, threads });
 
 	return (
 		<div className={cn(KESKA_RAIL_NAV, KESKA_RAIL_NAV_EXPANDED, 'epci-workspace-nav h-full min-h-0')}>
+			<div className="keska-rail-nav__brand">
+				<KeskaRailNavBrand />
+				<span className="keska-rail-nav__item-label">Merer AI</span>
+			</div>
 			<ScrollArea className="min-h-0 w-full flex-1" contentClassName="pe-0" orientation="vertical" scrollX={false}>
 				<nav aria-label="Workspace navigation" className="keska-rail-nav__list">
 					<div className="keska-rail-nav__section">
@@ -72,6 +81,7 @@ export function WorkspaceSidebar({
 										key={screen.id}
 										label={screen.title}
 										iconName={GLOBAL_SCREEN_ICONS[screen.id] ?? 'LayoutDashboard'}
+										count={screen.id === 'global-my-work' ? openWork : undefined}
 										selected={activeNavId === selectionToNavId({ kind: 'global', id: screen.id })}
 										onSelect={() => onSelect({ kind: 'global', id: screen.id })}
 									/>

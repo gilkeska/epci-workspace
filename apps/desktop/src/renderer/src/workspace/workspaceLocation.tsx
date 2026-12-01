@@ -1,101 +1,90 @@
-import type { ThreadParentKind } from '@epci/client';
-import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@keska/ui';
+import {
+	Breadcrumb,
+	BreadcrumbItem,
+	BreadcrumbList,
+	BreadcrumbPage,
+	BreadcrumbSeparator,
+	Button,
+	PopoverMenu,
+	PopoverMenuContent,
+	PopoverMenuItem,
+	PopoverMenuTrigger,
+} from '@keska/ui';
 import { Fragment } from 'react';
-import type { WorkspaceSelection } from './workspaceSelection';
+import type { RouteCrumb, WorkspaceRoute } from './workspaceRoute';
 
-export type LocationCrumb = {
-	label: string;
-	/** Earlier step the person can open. The current step has no target. */
-	target: WorkspaceSelection | null;
-};
-
-const ALL_PROJECTS = 'All Projects';
-
-type TrailPhase = { id: string; title: string };
-type TrailThread = { id: string; title: string; parentKind: ThreadParentKind; parentId: string };
-
-export function locationTrail(input: {
-	selection: WorkspaceSelection;
-	projectId: string | null;
-	projectTitle: string;
-	phases: readonly TrailPhase[];
-	threads: readonly TrailThread[];
-	screenTitle: string;
-}): LocationCrumb[] {
-	const { selection, projectId, projectTitle, phases, threads, screenTitle } = input;
-	const projectTarget: WorkspaceSelection | null = projectId ? { kind: 'project', id: projectId } : null;
-	const projectCrumb: LocationCrumb = { label: projectTitle, target: projectTarget };
-
-	if (selection.kind === 'global') {
-		return [
-			{ label: ALL_PROJECTS, target: null },
-			{ label: screenTitle, target: null },
-		];
-	}
-
-	if (selection.kind === 'project') {
-		return [projectCrumb, { label: screenTitle, target: null }];
-	}
-
-	if (selection.kind === 'phase') {
-		return [
-			projectCrumb,
-			{ label: phaseTitle(phases, selection.id), target: { kind: 'phase', id: selection.id } },
-			{ label: screenTitle, target: null },
-		];
-	}
-
-	const thread = threads.find((item) => item.id === selection.threadId);
-	if (!thread) {
-		return [projectCrumb, { label: 'Session', target: null }];
-	}
-	if (thread.parentKind === 'phase' && thread.parentId) {
-		return [
-			projectCrumb,
-			{ label: phaseTitle(phases, thread.parentId), target: { kind: 'phase', id: thread.parentId } },
-			{ label: thread.title, target: null },
-		];
-	}
-	if (thread.parentKind === 'project') {
-		return [
-			{ label: projectTitle, target: projectTarget },
-			{ label: thread.title, target: null },
-		];
-	}
-	return [
-		{ label: ALL_PROJECTS, target: null },
-		{ label: thread.title, target: null },
-	];
-}
-
-function phaseTitle(phases: readonly TrailPhase[], phaseId: string): string {
-	return phases.find((phase) => phase.id === phaseId)?.title ?? 'Phase';
-}
+/** One step in the top-bar path: default control type, bubble only while the pointer is over a step the person can open. */
+export const pathCrumbClass =
+	'max-w-48 truncate rounded-md px-1.5 py-0.5 text-[length:var(--control-font-size-default)] font-[var(--font-weight-prose)] leading-[var(--control-line-height-default)] tracking-[var(--control-letter-spacing)] text-text-primary';
 
 export function WorkspaceLocation({
 	crumbs,
 	onOpen,
 }: {
-	crumbs: LocationCrumb[];
-	onOpen: (selection: WorkspaceSelection) => void;
+	crumbs: RouteCrumb[];
+	onOpen: (route: WorkspaceRoute) => void;
 }) {
+	const shown = collapseCrumbs(crumbs);
 	return (
 		<Breadcrumb aria-label="Location" className="min-w-0">
 			<BreadcrumbList className="keska-top-bar-breadcrumb-list min-w-0 flex-nowrap">
-				{crumbs.map((crumb, index) => {
-					const current = index === crumbs.length - 1;
-					return (
-						<Fragment key={`${index}-${crumb.label}`}>
-							{index > 0 ? <BreadcrumbSeparator /> : null}
-							<BreadcrumbItem className="min-w-0">
-								<CrumbLabel crumb={crumb} current={current} onOpen={onOpen} />
-							</BreadcrumbItem>
-						</Fragment>
-					);
-				})}
+				{shown.map((crumb, index) => (
+					<Fragment
+						key={
+							crumb.kind === 'more'
+								? 'earlier-steps'
+								: `${crumb.crumb.label}-${crumb.crumb.route?.focus.kind ?? 'current'}`
+						}
+					>
+						{index > 0 ? <BreadcrumbSeparator /> : null}
+						<BreadcrumbItem className="min-w-0">
+							{crumb.kind === 'more' ? (
+								<PopoverMenu>
+									<PopoverMenuTrigger
+										nativeButton
+										render={
+											<Button
+												type="button"
+												variant="ghost"
+												size="inline"
+												className={pathCrumbClass}
+												aria-label="Earlier steps"
+											>
+												…
+											</Button>
+										}
+									/>
+									<PopoverMenuContent align="start">
+										{crumb.crumbs.map((hidden) => (
+											<PopoverMenuItem
+												key={hidden.label}
+												onClick={hidden.route ? () => onOpen(hidden.route as WorkspaceRoute) : undefined}
+											>
+												{hidden.label}
+											</PopoverMenuItem>
+										))}
+									</PopoverMenuContent>
+								</PopoverMenu>
+							) : (
+								<CrumbLabel crumb={crumb.crumb} current={index === shown.length - 1} onOpen={onOpen} />
+							)}
+						</BreadcrumbItem>
+					</Fragment>
+				))}
 			</BreadcrumbList>
 		</Breadcrumb>
 	);
+}
+
+type Shown = { kind: 'crumb'; crumb: RouteCrumb } | { kind: 'more'; crumbs: RouteCrumb[] };
+
+function collapseCrumbs(crumbs: RouteCrumb[]): Shown[] {
+	if (crumbs.length <= 4) return crumbs.map((crumb) => ({ kind: 'crumb', crumb }));
+	return [
+		{ kind: 'crumb', crumb: crumbs[0] as RouteCrumb },
+		{ kind: 'more', crumbs: crumbs.slice(1, -2) },
+		...crumbs.slice(-2).map((crumb) => ({ kind: 'crumb' as const, crumb })),
+	];
 }
 
 function CrumbLabel({
@@ -103,16 +92,28 @@ function CrumbLabel({
 	current,
 	onOpen,
 }: {
-	crumb: LocationCrumb;
+	crumb: RouteCrumb;
 	current: boolean;
-	onOpen: (selection: WorkspaceSelection) => void;
+	onOpen: (route: WorkspaceRoute) => void;
 }) {
-	if (current) return <BreadcrumbPage className="truncate">{crumb.label}</BreadcrumbPage>;
-	if (!crumb.target) return <span className="truncate">{crumb.label}</span>;
-	const target = crumb.target;
+	if (current || !crumb.route) {
+		return (
+			<BreadcrumbPage className={pathCrumbClass} title={crumb.label}>
+				{crumb.label}
+			</BreadcrumbPage>
+		);
+	}
+	const route = crumb.route;
 	return (
-		<button type="button" className="truncate rounded-sm text-inherit hover:text-foreground" onClick={() => onOpen(target)}>
-			{crumb.label}
-		</button>
+		<Button
+			type="button"
+			variant="ghost"
+			size="inline"
+			className={`${pathCrumbClass} hover:text-text-primary`}
+			title={crumb.label}
+			onClick={() => onOpen(route)}
+		>
+			<span className="truncate">{crumb.label}</span>
+		</Button>
 	);
 }
