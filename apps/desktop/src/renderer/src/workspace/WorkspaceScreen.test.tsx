@@ -13,12 +13,7 @@ import type {
 } from '@epci/client';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-
-vi.mock('@keska/canvas', () => ({
-	Gantt: () => <div data-testid="plan-gantt" />,
-	KCanvas: () => <div data-testid="workflow-canvas" />,
-	chromeHeaderDynamicObjectNode: (node: { id: string }) => node,
-}));
+import '../test/canvasMock';
 
 import { WorkspaceScreen } from './WorkspaceScreen';
 import { workspaceClient } from './workspaceClient';
@@ -206,7 +201,7 @@ describe('WorkspaceScreen', () => {
 		expect(
 			screen.getByRole('button', { name: /^My Work/ }).querySelector('.keska-rail-nav__item-badge')?.textContent,
 		).toBe('1');
-		expect(await screen.findByText('Merer AI')).toBeTruthy();
+		expect(await screen.findByText('Ormen')).toBeTruthy();
 		expect(await screen.findByRole('button', { name: /^My Work/ })).toBeTruthy();
 		expect(await screen.findByRole('button', { name: 'Expand Planning' })).toBeTruthy();
 
@@ -228,8 +223,10 @@ describe('WorkspaceScreen', () => {
 		expect((await screen.findByRole('navigation', { name: 'Location' })).textContent).toContain('Planning');
 		expect((await screen.findByRole('navigation', { name: 'Location' })).textContent).toContain('Isolation checklist');
 		expect(await screen.findByText('Start with the isolation plan.')).toBeTruthy();
+		fireEvent.click(await screen.findByRole('button', { name: /Artifacts/i }));
+		fireEvent.click(await screen.findByText('Isolation plan'));
 		await waitFor(() => {
-			expect(screen.getByDisplayValue('Confirm blinds.')).toBeTruthy();
+			expect(screen.getByText(/Editing will land here later/i)).toBeTruthy();
 		});
 
 		fireEvent.click(await screen.findByRole('button', { name: 'New session under Planning' }));

@@ -1,4 +1,5 @@
 import { createBrowserRouter, RouterProvider } from 'react-router';
+import { BootSplash } from './auth/bootSplash';
 import { AppRoute } from './routes/AppRoute';
 import { LoginRoute } from './routes/LoginRoute';
 import { RootRedirect } from './routes/RootRedirect';
@@ -10,5 +11,10 @@ const router = createBrowserRouter([
 ]);
 
 export function App() {
-	return <RouterProvider router={router} />;
+	return (
+		<>
+			<BootSplash />
+			<RouterProvider router={router} />
+		</>
+	);
 }

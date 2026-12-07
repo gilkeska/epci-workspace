@@ -1,5 +1,6 @@
 import { join } from 'node:path';
 import { app, BrowserWindow, ipcMain, session, shell } from 'electron';
+import { loadUrlWithRetry } from './loadUrlWithRetry';
 import { startDesktopServer } from './loopback';
 import { isAllowedAppNavigation } from './navigation';
 import { windowChromeOptions } from './windowChrome';
@@ -72,7 +73,7 @@ async function createWindow(): Promise<void> {
 		minWidth: 960,
 		minHeight: 640,
 		show: false,
-		title: 'EPCI Workspace',
+		title: 'Ormen',
 		...windowChromeOptions(),
 		webPreferences: {
 			preload: join(__dirname, '../preload/index.js'),
@@ -83,11 +84,17 @@ async function createWindow(): Promise<void> {
 	});
 	attachNavigationGuards(window, new URL(appUrl).origin);
 	window.once('ready-to-show', () => window.show());
-	await window.loadURL(appUrl);
+	try {
+		await loadUrlWithRetry((url) => window.loadURL(url), appUrl, { attempts: 40, delayMs: 500 });
+	} catch (error) {
+		console.error(`Could not open ${appUrl}. Start platform nginx, then run this again.`, error);
+		if (!window.isDestroyed()) window.show();
+	}
 }
 
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
+	console.error('Ormen is already open. Quit that window before starting another one.');
 	app.quit();
 } else {
 	app.on('second-instance', () => {

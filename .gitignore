@@ -5,6 +5,9 @@ release
 dist
 coverage
 .vite
+test-results
+playwright-report
+blob-report
 *.log
 .env
 .env.local

@@ -1,5 +1,5 @@
 import type { Project } from '@epci/client';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { ProjectSectionChrome } from './rail/ProjectSectionChrome';
 
@@ -14,16 +14,15 @@ describe('ProjectSectionChrome', () => {
 		const onProjectChange = vi.fn();
 		render(<ProjectSectionChrome projects={projects} projectId="project-0" onProjectChange={onProjectChange} />);
 		fireEvent.click(screen.getByRole('button', { name: 'Switch project' }));
-		expect(await screen.findByText('Keep typing to narrow')).toBeTruthy();
-		expect(screen.getByText('Keep typing to narrow').parentElement?.className).toContain('max-h-64');
-		expect(screen.getAllByRole('menuitem').length).toBe(50);
+		expect((await screen.findAllByRole('option')).length).toBe(50);
 
-		fireEvent.change(screen.getByRole('textbox', { name: 'Filter projects' }), { target: { value: 'refinery' } });
-		expect(await screen.findByRole('menuitem', { name: 'Refinery turnaround' })).toBeTruthy();
-		expect(screen.getAllByRole('menuitem').length).toBe(1);
-		expect(screen.queryByText('Keep typing to narrow')).toBeNull();
+		fireEvent.change(screen.getByRole('textbox', { name: 'Search options' }), { target: { value: 'refinery' } });
+		await waitFor(() => {
+			expect(screen.getAllByRole('option').length).toBe(1);
+		});
+		expect(screen.getByRole('option', { name: 'Refinery turnaround' })).toBeTruthy();
 
-		fireEvent.click(screen.getByRole('menuitem', { name: 'Refinery turnaround' }));
+		fireEvent.click(screen.getByRole('option', { name: 'Refinery turnaround' }));
 		expect(onProjectChange).toHaveBeenCalledWith('project-3');
 	});
 });

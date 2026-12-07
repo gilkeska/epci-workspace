@@ -1,4 +1,4 @@
-import { Badge, type BadgeTone } from '@keska/ui';
+import { Badge, BrandIconTile, cn, type BadgeTone } from '@keska/ui';
 
 const PEOPLE = new Set(['Assigned To', 'Assignee', 'Created By', 'Purchaser']);
 
@@ -30,6 +30,25 @@ export function PriorityMark({ priority }: { priority: string }) {
 	);
 }
 
+export function PriorityIconTile({ priority }: { priority: string }) {
+	return (
+		<BrandIconTile
+			size="card"
+			className={cn(
+				'size-7 rounded-md',
+				priority === 'High' &&
+					'border-[color-mix(in_srgb,var(--badge-warning-fg)_22%,var(--border-subtle))] bg-[var(--badge-warning-bg)]',
+				priority === 'Low' && 'border-border-subtle bg-muted/50',
+				priority !== 'High' &&
+					priority !== 'Low' &&
+					'border-[color-mix(in_srgb,var(--badge-info-fg)_18%,var(--border-subtle))] bg-[var(--badge-info-bg)]',
+			)}
+		>
+			<PriorityMark priority={priority} />
+		</BrandIconTile>
+	);
+}
+
 export function NeutralMark({ label }: { label: string }) {
 	if (!label) return <>—</>;
 	return <Badge tone="neutral" label={label} />;
@@ -48,4 +67,10 @@ export function statusTone(status: string): BadgeTone {
 	if (INFO.has(status)) return 'info';
 	if (WARNING.has(status)) return 'warning';
 	return 'neutral';
+}
+
+export function priorityTone(priority: string): BadgeTone {
+	if (priority === 'High') return 'warning';
+	if (priority === 'Low') return 'neutral';
+	return 'info';
 }

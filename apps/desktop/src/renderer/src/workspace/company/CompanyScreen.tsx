@@ -1,5 +1,6 @@
 import type { Project, WorkflowSummary, WorkspaceClient } from '@epci/client';
 import {
+	Button,
 	EmptyState,
 	KeskaPage,
 	KeskaSection,
@@ -12,7 +13,7 @@ import {
 	TableHeader,
 	TableRow,
 } from '@keska/ui';
-import { useMemo, useState } from 'react';
+import { type ComponentProps, lazy, Suspense, useMemo, useState } from 'react';
 import { FilterButton } from '../../components/FilterButton';
 import { ObjectTile } from '../../components/ObjectTile';
 import { OpenCell } from '../../components/OpenCell';
@@ -25,8 +26,12 @@ import { CATALOG_ICONS } from '../objectIcons';
 import { OverviewGrid, OverviewShortcut } from '../overviewTiles';
 import { useWorkspaceQuery } from '../useWorkspaceQuery';
 import { CatalogTable } from './CatalogTable';
+import { CompanyWizardView } from './CompanyWizardView';
 import { CATALOG_PAGES, type CatalogPage } from './catalog';
-import { WorkflowEditor } from './WorkflowEditor';
+
+const WorkflowStudio = lazy(() =>
+	import('@platform/klibtemplates/workflows/WorkflowStudio').then((mod) => ({ default: mod.WorkflowStudio })),
+);
 
 type CompanyPage = 'overview' | 'frames' | 'workflows' | CatalogPage;
 
@@ -54,6 +59,7 @@ export function CompanyScreen({
 	workflowId = null,
 	onPageChange,
 	onOpenWorkflow,
+	// biome-ignore lint/correctness/noUnusedFunctionParameters: kept for the caller's API
 	onWorkflowTitle,
 	onOpenFrame,
 }: {
@@ -83,9 +89,46 @@ export function CompanyScreen({
 		setLocalWorkflow(id);
 		onOpenWorkflow?.(id);
 	};
+	const [showWizard, setShowWizard] = useState(false);
+	/** The workspace client declares the wizard's import/publish methods optional; guard each call here. */
+	const wizardClient = useMemo<ComponentProps<typeof CompanyWizardView>['client']>(
+		() => ({
+			getVocabularies: (version) => client.getVocabularies(version),
+			listEpciUsers: () => client.listEpciUsers(),
+			mapTerm: (id, kind) => client.mapTerm(id, kind),
+			importCompanyData: (source) =>
+				client.importCompanyData?.(source) ?? Promise.reject(new Error('importCompanyData is not available')),
+			publishCompanyData: (note) =>
+				client.publishCompanyData?.(note) ?? Promise.reject(new Error('publishCompanyData is not available')),
+		}),
+		[client],
+	);
 
+	if (showWizard) {
+		return (
+			<div className="flex min-h-0 flex-1 flex-col gap-4 p-6">
+				<div>
+					<Button type="button" variant="outline" size="small" onClick={() => setShowWizard(false)}>
+						Back to company
+					</Button>
+				</div>
+				<CompanyWizardView client={wizardClient} />
+			</div>
+		);
+	}
 	if (openWorkflow) {
-		return <WorkflowEditor client={client} workflowId={openWorkflow} onTitle={onWorkflowTitle} />;
+		return (
+			<div className="flex min-h-0 flex-1 flex-col gap-4 p-6">
+				<div>
+					<Button type="button" variant="outline" size="small" onClick={() => setOpenWorkflow(null)}>
+						Back to workflows
+					</Button>
+				</div>
+				<Suspense fallback={null}>
+					<WorkflowStudio />
+				</Suspense>
+			</div>
+		);
 	}
 	return (
 		<>
@@ -102,6 +145,7 @@ export function CompanyScreen({
 					projects={projects.length}
 					workflows={workflows.length}
 					onOpen={setPage}
+					onOpenWizard={() => setShowWizard(true)}
 				/>
 			)}
 		</>
@@ -122,17 +166,26 @@ function CompanyOverview({
 	projects,
 	workflows,
 	onOpen,
+	onOpenWizard,
 }: {
 	frames: number;
 	projects: number;
 	workflows: number;
 	onOpen: (page: CompanyPage) => void;
+	onOpenWizard?: () => void;
 }) {
 	return (
 		<KeskaPage measure="fluid">
 			<ScrollAreaWide contentClassName="mx-auto flex w-full max-w-6xl flex-col gap-6">
-				<div>
+				<div className="flex flex-col gap-3">
 					<PageHeader title="Company" subtitle="Frame agreements, workflows, and the catalogs the company shares." />
+					{onOpenWizard ? (
+						<div>
+							<Button type="button" variant="outline" size="small" onClick={onOpenWizard}>
+								Company data onboarding
+							</Button>
+						</div>
+					) : null}
 				</div>
 				<KeskaSection title="At a glance" index={0}>
 					<OverviewGrid>

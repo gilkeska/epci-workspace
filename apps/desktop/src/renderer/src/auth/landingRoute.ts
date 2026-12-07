@@ -10,5 +10,7 @@ export function landingRoute(search: string): { pathname: '/login' | '/app'; sea
 	if (params.has('error')) {
 		return { pathname: '/login', search: normalized };
 	}
-	return { pathname: '/app', search: '' };
+	// Sign-in is the first screen. LoginRoute resumes a saved session from there,
+	// so a slow auth check cannot sit on the boot mark.
+	return { pathname: '/login', search: '' };
 }

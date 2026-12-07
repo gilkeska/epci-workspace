@@ -1,5 +1,5 @@
 import type { WorkItem } from '@epci/client';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { ContentChromeProvider, useContentChromeTargets } from './contentChrome';
 import { MyWorkScreen } from './MyWorkScreen';
@@ -25,7 +25,11 @@ function Host() {
 			<header>
 				<div ref={chrome.bindTrailing} />
 			</header>
-			<MyWorkScreen items={[item]} />
+			<MyWorkScreen
+				items={[item]}
+				projects={[{ id: 'p1', title: 'Refinery turnaround', frameAgreementId: 'frame' }]}
+				defaultProjectTitle="Refinery turnaround"
+			/>
 		</ContentChromeProvider>
 	);
 }
@@ -35,18 +39,30 @@ describe('My Work board', () => {
 		render(<Host />);
 		fireEvent.click(await screen.findByRole('tab', { name: 'Board' }));
 
-		const card = await screen.findByRole('button', { name: 'Issue blind list, Pending' });
-		expect(screen.getByRole('region', { name: 'Pending' }).contains(card)).toBe(true);
-		expect(screen.getAllByText('Drop work here').length).toBe(2);
+		const card = await screen.findByRole('article', { name: 'Issue blind list' });
+		const pendingColumn = document.querySelector('[data-group-key="Pending"]');
+		const doneColumn = document.querySelector('[data-group-key="Done"]');
+		expect(pendingColumn?.contains(card)).toBe(true);
 
-		fireEvent.dragStart(card);
-		fireEvent.drop(screen.getByRole('region', { name: 'Done' }));
+		const dataTransfer = {
+			data: {} as Record<string, string>,
+			setData(type: string, value: string) {
+				this.data[type] = value;
+			},
+			getData(type: string) {
+				return this.data[type] ?? '';
+			},
+			effectAllowed: 'move' as const,
+			dropEffect: 'move' as const,
+		};
+		fireEvent.dragStart(card, { dataTransfer });
+		fireEvent.dragOver(doneColumn!, { dataTransfer });
+		fireEvent.drop(doneColumn!, { dataTransfer });
 
-		expect(
-			screen
-				.getByRole('region', { name: 'Done' })
-				.contains(screen.getByRole('button', { name: 'Issue blind list, Done' })),
-		).toBe(true);
-		expect(screen.getByRole('region', { name: 'Pending' }).textContent).toContain('Drop work here');
+		await waitFor(() => {
+			const moved = screen.getByRole('article', { name: 'Issue blind list' });
+			expect(doneColumn?.contains(moved)).toBe(true);
+		});
+		expect(pendingColumn?.contains(screen.getByRole('article', { name: 'Issue blind list' }))).toBe(false);
 	});
 });

@@ -2,6 +2,7 @@ import type { Phase, Thread } from '@epci/client';
 import { Icon } from '@keska/ui';
 import { PHASE_ICON } from '../sidebarIcons';
 import { selectionToNavId } from '../workspaceNavIds';
+import { NavDisclosure } from './NavDisclosure';
 import { SessionNavRow } from './SessionNavRow';
 import { SplitNavRow } from './SplitNavRow';
 
@@ -45,7 +46,7 @@ export function PhaseNavGroup({
 				onToggle={onToggle}
 				onCreateSession={onCreateSession}
 			/>
-			{open ? (
+			<NavDisclosure open={open}>
 				<div className="keska-rail-nav__sublist">
 					{sessions.map((thread) => (
 						<SessionNavRow
@@ -59,7 +60,7 @@ export function PhaseNavGroup({
 						/>
 					))}
 				</div>
-			) : null}
+			</NavDisclosure>
 		</div>
 	);
 }

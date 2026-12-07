@@ -113,7 +113,24 @@ export type WorkspaceStore = {
 	getGlobalScreen: (id: string) => GlobalScreenRecord | undefined;
 	getWorkModule: (scopeKind: WorkScopeName, scopeId: string, module: WorkModuleName) => WorkModuleRecord;
 	listWorkItems: () => WorkItemRecord[];
+	createWorkItem: (input: {
+		title: string;
+		projectTitle: string;
+		assignee: string;
+		startDate?: string;
+		endDate?: string;
+	}) => WorkItemRecord;
 	updateWorkItemStatus: (id: string, status: string) => WorkItemRecord;
+	updateWorkItem: (
+		id: string,
+		patch: {
+			title?: string;
+			status?: string;
+			priority?: string;
+			startDate?: string;
+			endDate?: string;
+		},
+	) => WorkItemRecord;
 	getMasterPlan: (frameAgreementId: string) => PlanNodeRecord[];
 	getProjectPlan: (scopeKind: WorkScopeName, scopeId: string) => PlanNodeRecord[];
 	listLibraryRecords: (scopeKind: WorkScopeName, scopeId: string, kind: LibraryKindName) => LibraryRecord[];
@@ -258,7 +275,9 @@ export function seedWorkspace(): WorkspaceSeed {
 				id: 'thread-turnaround',
 				title: 'Isolation checklist',
 				updatedAtUnixMs: seededNow + 2,
-				documentIds: ['doc-isolation'],
+				// EPCI seed documents ride on the old thread links until the
+				// project-data seeds (phase with real projects) land.
+				documentIds: ['doc-isolation', 'DOC-0042', 'DOC-0051'],
 				parentKind: 'phase',
 				parentId: 'phase-planning',
 				archivedAtUnixMs: 0,
@@ -597,7 +616,7 @@ export function createWorkspaceStore(options?: {
 				id: createId(),
 				threadId,
 				role: 'assistant',
-				body: `Noted: ${trimmed}`,
+				body: `I saved your note. For document edits, ask to draft a section — edits land as suggestions on the canvas.`,
 				createdAtUnixMs: sentAt + 1,
 			};
 			messages.push(userMessage, assistantMessage);
@@ -664,12 +683,58 @@ export function createWorkspaceStore(options?: {
 		listWorkItems() {
 			return workItems.map((item) => ({ ...item }));
 		},
+		createWorkItem({ title, projectTitle, assignee, startDate, endDate }) {
+			const trimmed = title.trim();
+			if (!trimmed) throw new Error('work item title is required');
+			const project = projectTitle.trim() || [...projects.values()][0]?.title || 'Project';
+			const owner = assignee.trim() || 'Operator';
+			const today = new Date(now()).toISOString().slice(0, 10);
+			const start = startDate?.trim() || today;
+			const end = endDate?.trim() || start;
+			const item: WorkItemRecord = {
+				id: createId(),
+				title: trimmed,
+				projectTitle: project,
+				priority: 'Medium',
+				status: 'Pending',
+				startDate: start,
+				endDate: end,
+				createdBy: owner,
+				assignee: owner,
+				assigned: true,
+				following: false,
+			};
+			workItems.unshift(item);
+			return { ...item };
+		},
 		updateWorkItemStatus(id, status) {
 			const allowed = new Set(['Pending', 'In progress', 'Done']);
 			if (!allowed.has(status)) throw new Error(`invalid work status ${status}`);
 			const item = workItems.find((candidate) => candidate.id === id);
 			if (!item) throw new Error(`missing work item ${id}`);
 			item.status = status;
+			return { ...item };
+		},
+		updateWorkItem(id, patch) {
+			const item = workItems.find((candidate) => candidate.id === id);
+			if (!item) throw new Error(`missing work item ${id}`);
+			if (patch.title !== undefined) {
+				const trimmed = patch.title.trim();
+				if (!trimmed) throw new Error('work item title is required');
+				item.title = trimmed;
+			}
+			if (patch.status !== undefined) {
+				const allowedStatus = new Set(['Pending', 'In progress', 'Done']);
+				if (!allowedStatus.has(patch.status)) throw new Error(`invalid work status ${patch.status}`);
+				item.status = patch.status;
+			}
+			if (patch.priority !== undefined) {
+				const allowedPriority = new Set(['High', 'Medium', 'Low']);
+				if (!allowedPriority.has(patch.priority)) throw new Error(`invalid work priority ${patch.priority}`);
+				item.priority = patch.priority;
+			}
+			if (patch.startDate !== undefined) item.startDate = patch.startDate.trim() || item.startDate;
+			if (patch.endDate !== undefined) item.endDate = patch.endDate.trim() || item.endDate;
 			return { ...item };
 		},
 		getMasterPlan(frameAgreementId) {

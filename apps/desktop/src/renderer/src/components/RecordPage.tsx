@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 export function RecordPage({ toolbar, children }: { toolbar?: ReactNode; children: ReactNode }) {
 	return (
 		<KeskaPage measure="fluid">
-			{toolbar ? <div className="flex flex-none! items-center gap-2 pb-1">{toolbar}</div> : null}
+			{toolbar ? <div className="flex w-full min-w-0 flex-none! items-start pb-1">{toolbar}</div> : null}
 			<div className="flex min-h-0 min-w-0 flex-1 flex-col">{children}</div>
 		</KeskaPage>
 	);

@@ -49,6 +49,11 @@ tasks:
     cmds:
       - bun run test
 
+  test:e2e:
+    desc: Browser tests against the running Ormen app
+    cmds:
+      - bun run --cwd apps/desktop test:e2e
+
   check:
     desc: Lint, typecheck, test, and confirm generated protos are fresh
     cmds:

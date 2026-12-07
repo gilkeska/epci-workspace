@@ -1,6 +1,20 @@
-import type { Document, Thread, WorkItem, WorkModuleId, WorkModuleView, WorkspaceClient } from '@epci/client';
+import type {
+	Anchor,
+	Document,
+	DocumentSummary,
+	EpciDocument,
+	Thread,
+	WorkItem,
+	WorkModuleId,
+	WorkModuleView,
+	WorkspaceClient,
+} from '@epci/client';
 import {
 	Callout,
+	cn,
+	KESKA_RAIL_NAV,
+	KESKA_RAIL_NAV_EXPANDED,
+	KESKA_WORKSPACE_COMPANION_SIZING_AGENT,
 	KeskaTopBar,
 	KeskaWorkspaceCompanionTrigger,
 	KeskaWorkspaceNavTrigger,
@@ -8,17 +22,36 @@ import {
 	KeskaWorkspaceSidebarTrigger,
 } from '@keska/ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { loadCanvasFraction, saveCanvasFraction } from '../editors-core/canvasLayout';
+import { withViewTransition } from '../motion/withViewTransition';
 import type { FrameSummary } from './AgreementTable';
+import { CommandPaletteHost } from './command/EpciCommandPalette';
+import { HandoverRows } from './command/HandoverRows';
+import { rememberOpenAnchor } from './command/openAnchor';
 import { ContentChromeProvider, ContentChromeSlot, useContentChromeTargets } from './contentChrome';
 import { DocumentCompanion } from './DocumentCompanion';
-import { errorMessage } from './errorMessage';
+import { errorMessage, userFacingError } from './errorMessage';
+import { parseSessionAgentIntent } from './sessionAgentIntent';
 import { ModuleSelect } from './ModuleSelect';
+import {
+	CanvasCompanionRail,
+	CanvasKeyboardShortcuts,
+	ExpandCompanionWhenDocumentsOpen,
+	SessionArtifactsControl,
+} from './SessionWorkspaceChrome';
 import { toTimelineMessage } from './toTimelineMessage';
 import { loadsModuleView, WorkspaceBody } from './WorkspaceBody';
-import { WorkspaceSidebar } from './WorkspaceSidebar';
+import { RailBrand, WorkspaceSidebar } from './WorkspaceSidebar';
 import { moduleLabel } from './workModules';
 import { WorkspaceLocation } from './workspaceLocation';
-import { INITIAL_ROUTE, routeToSelection, routeTrail, selectionToRoute, type WorkspaceRoute } from './workspaceRoute';
+import {
+	INITIAL_ROUTE,
+	placeFromNavId,
+	routeToSelection,
+	routeTrail,
+	selectionToRoute,
+	type WorkspaceRoute,
+} from './workspaceRoute';
 import type { WorkspaceSelection } from './workspaceSelection';
 
 export type WorkspaceScreenProps = {
@@ -32,23 +65,43 @@ export function WorkspaceScreen({ client, sessionLabel, onLogout }: WorkspaceScr
 	const [threads, setThreads] = useState<Thread[]>([]);
 	const [workItems, setWorkItems] = useState<WorkItem[]>([]);
 	const [documents, setDocuments] = useState<Document[]>([]);
+	const [epciDocuments, setEpciDocuments] = useState<DocumentSummary[]>([]);
 	const [globalScreens, setGlobalScreens] = useState<Awaited<ReturnType<WorkspaceClient['listGlobalScreens']>>>([]);
 	const [projects, setProjects] = useState<Awaited<ReturnType<WorkspaceClient['listProjects']>>>([]);
 	const [frames, setFrames] = useState<FrameSummary[]>([]);
 	const [workflowTitle, setWorkflowTitle] = useState('');
 	const [phases, setPhases] = useState<Awaited<ReturnType<WorkspaceClient['listPhases']>>>([]);
 	const [projectId, setProjectId] = useState<string | null>(null);
-	const [route, setRoute] = useState<WorkspaceRoute>(INITIAL_ROUTE);
+	const [route, setRouteState] = useState<WorkspaceRoute>(INITIAL_ROUTE);
+	const setRoute = useCallback((next: WorkspaceRoute | ((current: WorkspaceRoute) => WorkspaceRoute)) => {
+		withViewTransition(() => setRouteState(next));
+	}, []);
 	const [moduleView, setModuleView] = useState<WorkModuleView | null>(null);
 	const [messages, setMessages] = useState<Awaited<ReturnType<WorkspaceClient['listMessages']>>>([]);
 	const [sending, setSending] = useState(false);
 	const [actionError, setActionError] = useState<string | null>(null);
-	const [openDocumentIds, setOpenDocumentIds] = useState<string[]>([]);
-	const [activeDocumentId, setActiveDocumentId] = useState<string | null>(null);
+	const [askQuote, setAskQuote] = useState<string | null>(null);
+	/**
+	 * The secondary content pane belongs to the session, not the app: each
+	 * thread keeps its own open documents so parallel sessions do not clobber
+	 * each other's side content.
+	 */
+	const [openDocumentsByThread, setOpenDocumentsByThread] = useState<
+		Record<string, { open: string[]; active: string | null }>
+	>({});
+	const sessionThreadId = route.focus.kind === 'session' ? route.focus.threadId : null;
+	const sessionDocs = (sessionThreadId ? openDocumentsByThread[sessionThreadId] : undefined) ?? {
+		open: [],
+		active: null,
+	};
+	const openDocumentIds = sessionDocs.open;
+	const activeDocumentId = sessionDocs.active;
 	const messagesRequestRef = useRef(0);
+	/** Remembered canvas divider fraction (spec 6.1): the companion reopens at its last share. */
+	const canvasFractionRef = useRef<number | null>(loadCanvasFraction());
+	const companionSizeRef = useRef<HTMLDivElement | null>(null);
 
 	const selection = useMemo(() => routeToSelection(route), [route]);
-	const sessionThreadId = route.focus.kind === 'session' ? route.focus.threadId : null;
 	const sessionMode = sessionThreadId !== null;
 
 	const projectTitle = useMemo(() => {
@@ -83,15 +136,23 @@ export function WorkspaceScreen({ client, sessionLabel, onLogout }: WorkspaceScr
 		let cancelled = false;
 		void (async () => {
 			try {
-				const [nextThreads, nextDocuments, nextGlobalScreens, nextProjects, nextWorkItems, nextFrames] =
-					await Promise.all([
-						client.listThreads(),
-						client.listDocuments(),
-						client.listGlobalScreens(),
-						client.listProjects(),
-						client.listWorkItems(),
-						client.listCompanyCatalog('frame'),
-					]);
+				const [
+					nextThreads,
+					nextDocuments,
+					nextEpciDocuments,
+					nextGlobalScreens,
+					nextProjects,
+					nextWorkItems,
+					nextFrames,
+				] = await Promise.all([
+					client.listThreads(),
+					client.listDocuments(),
+					client.listEpciDocuments(),
+					client.listGlobalScreens(),
+					client.listProjects(),
+					client.listWorkItems(),
+					client.listCompanyCatalog('frame'),
+				]);
 				if (cancelled) {
 					return;
 				}
@@ -111,6 +172,7 @@ export function WorkspaceScreen({ client, sessionLabel, onLogout }: WorkspaceScr
 				setThreads(nextThreads);
 				setWorkItems(nextWorkItems);
 				setDocuments(nextDocuments);
+				setEpciDocuments(nextEpciDocuments);
 				setGlobalScreens(nextGlobalScreens);
 				setProjects(nextProjects);
 				setFrames(agreements);
@@ -144,22 +206,97 @@ export function WorkspaceScreen({ client, sessionLabel, onLogout }: WorkspaceScr
 		};
 	}, [client, projectId]);
 
-	const openDocumentKey = sessionThreadId
-		? (threads.find((thread) => thread.id === sessionThreadId)?.documentIds.join('\0') ?? '')
-		: '';
+	const sessionThread = useMemo(
+		() => (sessionThreadId ? (threads.find((thread) => thread.id === sessionThreadId) ?? null) : null),
+		[sessionThreadId, threads],
+	);
+	const sessionLinkedDocumentIds = sessionThread?.documentIds ?? [];
+	const actionErrorView = useMemo(
+		() => (actionError ? userFacingError(new Error(actionError), actionError) : null),
+		[actionError],
+	);
 
 	useEffect(() => {
 		if (sessionThreadId) {
 			void loadMessagesForThread(sessionThreadId);
-			const docIds = openDocumentKey.length > 0 ? openDocumentKey.split('\0') : [];
-			setOpenDocumentIds(docIds);
-			setActiveDocumentId(docIds[0] ?? null);
 			return;
 		}
 		setMessages([]);
-		setOpenDocumentIds([]);
-		setActiveDocumentId(null);
-	}, [loadMessagesForThread, openDocumentKey, sessionThreadId]);
+	}, [loadMessagesForThread, sessionThreadId]);
+
+	const openDocument = useCallback(
+		(documentId: string, anchor?: Anchor) => {
+			if (!sessionThreadId) {
+				setActionError(
+					`${documentId} opens inside a session. Pick a session from the sidebar to read it there, or add it as a note.`,
+				);
+				return;
+			}
+			rememberOpenAnchor(documentId, anchor);
+			setOpenDocumentsByThread((current) => {
+				const prev = current[sessionThreadId] ?? { open: [], active: null };
+				return {
+					...current,
+					[sessionThreadId]: {
+						open: prev.open.includes(documentId) ? prev.open : [...prev.open, documentId],
+						active: documentId,
+					},
+				};
+			});
+		},
+		[sessionThreadId],
+	);
+
+	const handleOpenDocumentIdsChange = useCallback(
+		(ids: string[]) => {
+			if (!sessionThreadId) return;
+			setOpenDocumentsByThread((current) => {
+				const prev = current[sessionThreadId] ?? { open: [], active: null };
+				const active = prev.active && ids.includes(prev.active) ? prev.active : (ids[0] ?? null);
+				return { ...current, [sessionThreadId]: { open: ids, active } };
+			});
+		},
+		[sessionThreadId],
+	);
+
+	const handleActiveDocumentIdChange = useCallback(
+		(id: string | null) => {
+			if (!sessionThreadId) return;
+			setOpenDocumentsByThread((current) => {
+				const prev = current[sessionThreadId] ?? { open: [], active: null };
+				if (prev.active === id) return current;
+				return { ...current, [sessionThreadId]: { ...prev, active: id } };
+			});
+		},
+		[sessionThreadId],
+	);
+
+	const handleActionError = useCallback((message: string | null) => setActionError(message), []);
+
+	const handleEpciDocumentCreated = useCallback(
+		(doc: EpciDocument) => {
+			setEpciDocuments((current) =>
+				current.some((item) => item.id === doc.id)
+					? current
+					: [
+							...current,
+							{
+								id: doc.id,
+								projectId: doc.projectId,
+								typeId: doc.typeId,
+								title: doc.title,
+								revision: doc.revision,
+								statusId: doc.statusId,
+								ownerId: doc.ownerId,
+							},
+						],
+			);
+			openDocument(doc.id);
+		},
+		[openDocument],
+	);
+
+	const sessionMessageBodies = useMemo(() => messages.map((message) => message.body), [messages]);
 
 	const workScope = useMemo(() => {
 		if (route.focus.kind !== 'project') return null;
@@ -215,7 +352,7 @@ export function WorkspaceScreen({ client, sessionLabel, onLogout }: WorkspaceScr
 				}
 			})();
 		},
-		[client],
+		[client, setRoute],
 	);
 
 	const handleSendMessage = useCallback(
@@ -224,11 +361,22 @@ export function WorkspaceScreen({ client, sessionLabel, onLogout }: WorkspaceScr
 			if (!trimmed || !sessionThreadId || sending) {
 				return;
 			}
+			const intent = parseSessionAgentIntent(trimmed, {
+				activeDocumentId,
+				linkedDocumentIds: sessionLinkedDocumentIds,
+			});
 			setSending(true);
 			void client
 				.sendMessage(sessionThreadId, trimmed)
 				.then((result) => {
-					setMessages((current) => [...current, result.userMessage, result.assistantMessage]);
+					const assistant =
+						intent !== null
+							? { ...result.assistantMessage, body: intent.assistantBody }
+							: result.assistantMessage;
+					setMessages((current) => [...current, result.userMessage, assistant]);
+					if (intent?.kind === 'draft_section' || intent?.kind === 'open_document') {
+						openDocument(intent.docId);
+					}
 					setActionError(null);
 				})
 				.catch((error: unknown) => {
@@ -239,18 +387,24 @@ export function WorkspaceScreen({ client, sessionLabel, onLogout }: WorkspaceScr
 					setSending(false);
 				});
 		},
-		[client, sending, sessionThreadId],
+		[activeDocumentId, client, openDocument, sending, sessionLinkedDocumentIds, sessionThreadId],
 	);
 
-	const openRoute = useCallback((next: WorkspaceRoute) => {
-		setRoute(next);
-		if (next.focus.kind === 'project') setProjectId(next.focus.id);
-	}, []);
+	const openRoute = useCallback(
+		(next: WorkspaceRoute) => {
+			setRoute(next);
+			if (next.focus.kind === 'project') setProjectId(next.focus.id);
+		},
+		[setRoute],
+	);
 
-	const handleProjectChange = useCallback((nextProjectId: string) => {
-		setProjectId(nextProjectId);
-		setRoute({ focus: { kind: 'project', id: nextProjectId, module: 'overview' } });
-	}, []);
+	const handleProjectChange = useCallback(
+		(nextProjectId: string) => {
+			setProjectId(nextProjectId);
+			setRoute({ focus: { kind: 'project', id: nextProjectId, module: 'overview' } });
+		},
+		[setRoute],
+	);
 
 	const handleSelect = useCallback(
 		(next: WorkspaceSelection) => {
@@ -258,20 +412,39 @@ export function WorkspaceScreen({ client, sessionLabel, onLogout }: WorkspaceScr
 			if (next.kind === 'project') setProjectId(next.id);
 			setRoute(selectionToRoute(next, nextProjectId));
 		},
-		[projectId],
+		[projectId, setRoute],
 	);
 
-	const handleMoveWork = useCallback(
-		(id: string, status: string) => {
+	const handleCreateWork = useCallback(
+		async (input: { title: string; projectTitle: string; startDate: string; endDate: string }) => {
+			try {
+				const created = await client.createWorkItem({
+					title: input.title,
+					projectTitle: input.projectTitle,
+					assignee: sessionLabel,
+					startDate: input.startDate,
+					endDate: input.endDate,
+				});
+				setWorkItems((current) => [created, ...current]);
+				setActionError(null);
+			} catch (error: unknown) {
+				setActionError(errorMessage(error, 'Failed to create task'));
+			}
+		},
+		[client, sessionLabel],
+	);
+
+	const handleUpdateWork = useCallback(
+		(id: string, patch: import('./my-work/workItemPatch').WorkItemPatch) => {
 			const previous = workItems;
-			setWorkItems((current) => current.map((item) => (item.id === id ? { ...item, status } : item)));
-			void client.updateWorkItemStatus(id, status).then(
+			setWorkItems((current) => current.map((item) => (item.id === id ? { ...item, ...patch } : item)));
+			void client.updateWorkItem({ id, ...patch }).then(
 				(updated) => {
 					setWorkItems((current) => current.map((item) => (item.id === id ? updated : item)));
 				},
 				(error: unknown) => {
 					setWorkItems(previous);
-					setActionError(errorMessage(error, 'Failed to move work'));
+					setActionError(errorMessage(error, 'Failed to update work'));
 				},
 			);
 		},
@@ -299,7 +472,7 @@ export function WorkspaceScreen({ client, sessionLabel, onLogout }: WorkspaceScr
 				}
 			})();
 		},
-		[client, projectId],
+		[client, projectId, setRoute],
 	);
 
 	const handleRenameSession = useCallback(
@@ -367,10 +540,30 @@ export function WorkspaceScreen({ client, sessionLabel, onLogout }: WorkspaceScr
 			current.focus.kind === 'project' ? { ...current, focus: { ...current.focus, module: next } } : current,
 		);
 	};
+	// Observe the companion column so its share of the canvas row is
+	// remembered (snapped near 30/70 and 70/30) for the next open.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: re-subscribes when the companion mounts
+	useEffect(() => {
+		const node = companionSizeRef.current;
+		if (!node || typeof ResizeObserver === 'undefined') return;
+		const save = () => {
+			const row = node.parentElement?.parentElement;
+			const rowWidth = row?.getBoundingClientRect().width ?? 0;
+			const width = node.getBoundingClientRect().width;
+			if (rowWidth > 0 && width > 0) {
+				canvasFractionRef.current = saveCanvasFraction(width / rowWidth);
+			}
+		};
+		const observer = new ResizeObserver(save);
+		observer.observe(node);
+		return () => observer.disconnect();
+	}, [sessionMode, openDocumentIds.length]);
+
 	const topBar = (
 		<KeskaTopBar
+			className={sessionMode ? 'epci-session-top-bar' : undefined}
 			start={
-				<div className="flex min-w-0 items-center gap-2">
+				<div className="flex min-w-0 items-center gap-2 overflow-hidden">
 					<KeskaWorkspaceSidebarTrigger />
 					<KeskaWorkspaceNavTrigger />
 					<WorkspaceLocation crumbs={crumbs} onOpen={openRoute} />
@@ -380,10 +573,33 @@ export function WorkspaceScreen({ client, sessionLabel, onLogout }: WorkspaceScr
 			end={
 				<>
 					<ContentChromeSlot bind={chrome.bindTrailing} />
+					<CommandPaletteHost
+						client={client}
+						documents={epciDocuments}
+						screens={globalScreens}
+						onOpenDocument={openDocument}
+						onSelectScreen={(navId) => {
+							const place = placeFromNavId(navId);
+							if (place) openRoute({ focus: { kind: 'place', place, view: 'list' } });
+							else handleSelect({ kind: 'global', id: navId });
+						}}
+						onNewSession={projectId ? () => handleCreateSession({ kind: 'project', id: projectId }) : undefined}
+						onNotice={setActionError}
+					/>
 					{workScope ? (
 						<ModuleSelect scopeKind={workScope.kind} value={activeModule} onChange={setProjectModule} />
 					) : null}
-					{sessionMode ? <KeskaWorkspaceCompanionTrigger when="collapsed" /> : null}
+					{sessionMode ? (
+						<SessionArtifactsControl
+							documents={documents}
+							epciDocuments={epciDocuments}
+							linkedDocumentIds={sessionLinkedDocumentIds}
+							openDocumentIds={openDocumentIds}
+							messageBodies={sessionMessageBodies}
+							onOpenDocument={openDocument}
+						/>
+					) : null}
+					{sessionMode && openDocumentIds.length > 0 ? <KeskaWorkspaceCompanionTrigger when="collapsed" /> : null}
 				</>
 			}
 		/>
@@ -409,7 +625,9 @@ export function WorkspaceScreen({ client, sessionLabel, onLogout }: WorkspaceScr
 				onSignOut={handleSignOut}
 			/>
 		) : (
-			<div className="p-3 text-sm text-text-secondary">Loading navigation…</div>
+			<div className={cn(KESKA_RAIL_NAV, KESKA_RAIL_NAV_EXPANDED, 'epci-workspace-nav h-full min-h-0')}>
+				<RailBrand />
+			</div>
 		);
 
 	return (
@@ -419,48 +637,97 @@ export function WorkspaceScreen({ client, sessionLabel, onLogout }: WorkspaceScr
 				sidebarVariant="wide"
 				sidebar={sidebar}
 				topBar={topBar}
+				companionSizing={
+					sessionMode
+						? (() => {
+								const agentMax = KESKA_WORKSPACE_COMPANION_SIZING_AGENT.maxFraction ?? 0.5;
+								const remembered = canvasFractionRef.current ?? 0.5;
+								return {
+									...KESKA_WORKSPACE_COMPANION_SIZING_AGENT,
+									// Ignore stale saves from the wide-editor era (e.g. 0.7 / 0.92 in localStorage).
+									defaultFraction: Math.min(remembered, agentMax),
+								};
+							})()
+						: undefined
+				}
 				companionPanel={
-					sessionMode ? (
-						<DocumentCompanion
-							client={client}
-							documents={documents}
-							openDocumentIds={openDocumentIds}
-							activeDocumentId={activeDocumentId}
-							onOpenDocumentIdsChange={setOpenDocumentIds}
-							onActiveDocumentIdChange={setActiveDocumentId}
-							onActionError={(message) => setActionError(message)}
-						/>
+					sessionMode && openDocumentIds.length > 0 ? (
+						<div ref={companionSizeRef} className="flex h-full min-h-0 flex-col">
+							<DocumentCompanion
+								client={client}
+								documents={documents}
+								epciDocuments={epciDocuments}
+								openDocumentIds={openDocumentIds}
+								activeDocumentId={activeDocumentId}
+								onOpenDocumentIdsChange={handleOpenDocumentIdsChange}
+								onActiveDocumentIdChange={handleActiveDocumentIdChange}
+								onOpenDocument={openDocument}
+								onEpciDocumentCreated={handleEpciDocumentCreated}
+								onActionError={handleActionError}
+							/>
+						</div>
 					) : undefined
 				}
 			>
+				{sessionMode ? <ExpandCompanionWhenDocumentsOpen openDocumentCount={openDocumentIds.length} /> : null}
+				{sessionMode ? <CanvasKeyboardShortcuts /> : null}
 				<div className="flex h-full min-h-0 flex-col">
-					{actionError ? (
+					{actionErrorView ? (
 						<div className="px-4 pt-3">
-							<Callout variant="danger" title="Something went wrong">
-								{actionError}
+							<Callout variant={actionErrorView.variant} title={actionErrorView.title}>
+								{actionErrorView.detail}
 							</Callout>
 						</div>
 					) : null}
-					<div className={sessionMode ? 'flex min-h-0 flex-1 flex-col' : 'flex min-h-0 flex-1 flex-col pb-6'}>
-						<WorkspaceBody
-							sessionMode={sessionMode}
-							timelineMessages={timelineMessages}
-							onSendMessage={handleSendMessage}
-							route={route}
-							setRoute={setRoute}
-							openRoute={openRoute}
-							client={client}
-							projects={projects}
-							frames={frames}
-							projectCounts={projectCounts}
-							workItems={workItems}
-							onMoveWork={handleMoveWork}
-							onWorkflowTitle={setWorkflowTitle}
-							workScope={workScope}
-							activeModule={activeModule}
-							moduleView={moduleView}
-							agreementTitle={agreementTitle}
-						/>
+					<div
+						className={
+							sessionMode
+								? 'epci-surface flex min-h-0 flex-1 flex-row'
+								: 'epci-surface flex min-h-0 flex-1 flex-row pb-6'
+						}
+					>
+						{sessionMode && openDocumentIds.length > 0 ? (
+							<CanvasCompanionRail
+								tabs={openDocumentIds.map((id) => ({
+									id,
+									title:
+										documents.find((doc) => doc.id === id)?.title ??
+										epciDocuments.find((doc) => doc.id === id)?.title ??
+										id,
+								}))}
+								activeDocumentId={activeDocumentId}
+								onSelectDocument={handleActiveDocumentIdChange}
+							/>
+						) : null}
+						<div className="flex min-h-0 min-w-0 flex-1 flex-col">
+							<WorkspaceBody
+								sessionMode={sessionMode}
+								timelineMessages={timelineMessages}
+								onSendMessage={handleSendMessage}
+								askQuote={askQuote}
+								onClearAskQuote={() => setAskQuote(null)}
+								route={route}
+								setRoute={setRoute}
+								openRoute={openRoute}
+								client={client}
+								projects={projects}
+								frames={frames}
+								projectCounts={projectCounts}
+								workItems={workItems}
+								onUpdateWork={handleUpdateWork}
+								onCreateWork={handleCreateWork}
+								assigneeLabel={sessionLabel}
+								projectTitle={projectTitle}
+								onWorkflowTitle={setWorkflowTitle}
+								workScope={workScope}
+								activeModule={activeModule}
+								moduleView={moduleView}
+								agreementTitle={agreementTitle}
+							/>
+							{route.focus.kind === 'place' && route.focus.place === 'my-work' ? (
+								<HandoverRows client={client} onOpenDocument={openDocument} />
+							) : null}
+						</div>
 					</div>
 				</div>
 			</KeskaWorkspaceShell>

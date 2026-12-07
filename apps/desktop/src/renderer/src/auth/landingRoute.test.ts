@@ -11,7 +11,7 @@ describe('landingRoute', () => {
 		});
 	});
 
-	it('opens the app when the URL has no auth query', () => {
-		expect(landingRoute('')).toEqual({ pathname: '/app', search: '' });
+	it('opens sign-in when the URL has no auth query', () => {
+		expect(landingRoute('')).toEqual({ pathname: '/login', search: '' });
 	});
 });

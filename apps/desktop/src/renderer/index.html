@@ -3,7 +3,8 @@
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>EPCI Workspace</title>
+		<title>Ormen</title>
+		<link rel="icon" href="/ormen-mark.svg" type="image/svg+xml" />
 		<script>
 			(() => {
 				const STORAGE_KEY = 'keska-color-scheme';
@@ -22,9 +23,105 @@
 				}
 			})();
 		</script>
+		<style>
+			html,
+			body {
+				margin: 0;
+				background: #f3f5f4;
+				color: #24312e;
+			}
+			html.dark,
+			html.dark body {
+				background: #0e1211;
+				color: rgba(255, 255, 255, 0.72);
+			}
+			/*
+			 * Outside #root on purpose. React replaces everything inside #root,
+			 * and a new image element paints blank for a frame. This node stays
+			 * until the real screen is committed.
+			 */
+			#epci-boot {
+				position: fixed;
+				inset: 0;
+				z-index: 1000;
+				display: grid;
+				place-items: center;
+				margin: 0;
+				opacity: 1;
+				background:
+					radial-gradient(ellipse 42% 34% at 50% 44%, rgba(36, 86, 78, 0.12), transparent 70%),
+					#f3f5f4;
+			}
+			html.dark #epci-boot {
+				background:
+					radial-gradient(ellipse 42% 34% at 50% 44%, rgba(36, 86, 78, 0.32), transparent 70%),
+					#0e1211;
+			}
+			#epci-boot .epci-boot__lockup {
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				gap: 1.35rem;
+			}
+			#epci-boot .epci-boot__mark {
+				display: block;
+				width: 5.5rem;
+				height: auto;
+			}
+			#epci-boot .epci-boot__name {
+				margin: 0;
+				font:
+					400 1.35rem/1 ui-sans-serif,
+					system-ui,
+					sans-serif;
+				letter-spacing: 0.08em;
+			}
+			#epci-boot .epci-boot__detail {
+				margin: 0.75rem 0 0;
+				max-width: 24rem;
+				text-align: center;
+				font:
+					400 0.9rem/1.4 ui-sans-serif,
+					system-ui,
+					sans-serif;
+			}
+		</style>
 	</head>
 	<body>
+		<div id="epci-boot" role="status" aria-label="Opening Ormen">
+			<div class="epci-boot__lockup">
+				<img class="epci-boot__mark" alt="" src="/ormen-mark.svg" width="328" height="310" />
+				<p class="epci-boot__name">Ormen</p>
+			</div>
+		</div>
 		<div id="root"></div>
-		<script type="module" src="./src/main.tsx"></script>
+		<script>
+			window.__epciBootError = '';
+			window.addEventListener('error', (event) => {
+				window.__epciBootError = event.message || 'The app script failed.';
+			});
+			window.setTimeout(() => {
+				const boot = document.getElementById('epci-boot');
+				const root = document.getElementById('root');
+				if (!boot) return;
+				if (root && root.childElementCount > 0) boot.remove();
+			}, 400);
+			window.setTimeout(() => {
+				const boot = document.getElementById('epci-boot');
+				const root = document.getElementById('root');
+				if (!boot) return;
+				if (root && root.childElementCount > 0) {
+					boot.remove();
+					return;
+				}
+				const name = boot.querySelector('.epci-boot__name');
+				if (name) name.textContent = 'Ormen could not open';
+				const detail = document.createElement('p');
+				detail.className = 'epci-boot__detail';
+				detail.textContent = window.__epciBootError || 'Reload the page.';
+				boot.querySelector('.epci-boot__lockup')?.appendChild(detail);
+			}, 8000);
+		</script>
+		<script type="module" src="/src/main.tsx"></script>
 	</body>
 </html>

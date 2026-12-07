@@ -1,5 +1,10 @@
 import { defineConfig, externalizeDepsPlugin } from 'electron-vite';
-import { rendererDevServer, rendererOptimizeDeps, rendererVitePlugins } from './build/vite/renderer-dev';
+import {
+	rendererDevServer,
+	rendererOptimizeDeps,
+	rendererResolve,
+	rendererVitePlugins,
+} from './build/vite/renderer-dev';
 
 const bundleIntoMain = [
 	'@epci/mock',
@@ -27,6 +32,7 @@ export default defineConfig({
 	renderer: {
 		plugins: rendererVitePlugins(),
 		optimizeDeps: rendererOptimizeDeps,
+		resolve: rendererResolve,
 		server: rendererDevServer(),
 	},
 });

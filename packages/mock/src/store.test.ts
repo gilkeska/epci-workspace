@@ -20,7 +20,7 @@ describe('createWorkspaceStore', () => {
 		clock = 1_763_000_000_150;
 		const sent = store.sendMessage('thread-turnaround', '  Check the blinds  ');
 		expect(sent.userMessage.body).toBe('Check the blinds');
-		expect(sent.assistantMessage.body).toBe('Noted: Check the blinds');
+		expect(sent.assistantMessage.body).toContain('suggestions on the canvas');
 		expect(store.listThreads()[0]?.id).toBe('thread-turnaround');
 		expect(store.getThread('missing')).toBeUndefined();
 	});
@@ -119,7 +119,27 @@ describe('createWorkspaceStore', () => {
 		).toContain('Issue blind list');
 		const moved = store.listWorkItems().find((item) => item.title === 'Issue blind list');
 		expect(moved).toBeTruthy();
+		const created = store.createWorkItem({
+			title: 'New checklist',
+			projectTitle: 'Refinery turnaround',
+			assignee: 'Gil Ben Moshe',
+			startDate: '2026-12-01',
+			endDate: '2026-12-15',
+		});
+		expect(created.assigned).toBe(true);
+		expect(created.startDate).toBe('2026-12-01');
+		expect(created.endDate).toBe('2026-12-15');
+		expect(store.listWorkItems()[0]?.title).toBe('New checklist');
+
 		expect(store.updateWorkItemStatus(moved?.id ?? '', 'Done').status).toBe('Done');
+		const patched = store.updateWorkItem(moved?.id ?? '', {
+			title: 'Blinds updated',
+			priority: 'High',
+			startDate: '2026-11-01',
+			endDate: '2026-11-28',
+		});
+		expect(patched.title).toBe('Blinds updated');
+		expect(patched.priority).toBe('High');
 		expect(() => store.updateWorkItemStatus('missing', 'Done')).toThrow(/missing work item/);
 		expect(store.getWorkModule('phase', 'phase-planning', 'library').rows).toHaveLength(2);
 		const diary = store.getWorkModule('project', 'project-refinery-ta', 'diary');

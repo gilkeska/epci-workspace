@@ -1,15 +1,10 @@
 import type { GlobalScreen, Phase, Project, Thread, WorkItem } from '@epci/client';
-import {
-	cn,
-	KESKA_RAIL_NAV,
-	KESKA_RAIL_NAV_EXPANDED,
-	KeskaRailNavBrand,
-	KeskaTopBarAccountMenu,
-	ScrollArea,
-} from '@keska/ui';
+import { cn, KESKA_RAIL_NAV, KESKA_RAIL_NAV_EXPANDED, KeskaTopBarAccountMenu, ScrollArea } from '@keska/ui';
+import { OrmenMark } from '../brand/OrmenMark';
 import { buildWorkspaceNavTree } from './buildWorkspaceNavTree';
 import { openAssignedCount } from './openWork';
 import { GlobalNavRow } from './rail/GlobalNavRow';
+import { NavDisclosure } from './rail/NavDisclosure';
 import { PhaseNavGroup } from './rail/PhaseNavGroup';
 import { ProjectNavRow } from './rail/ProjectNavRow';
 import { ProjectSectionChrome } from './rail/ProjectSectionChrome';
@@ -18,7 +13,17 @@ import { SessionNavRow } from './rail/SessionNavRow';
 import { useRailNavCollapseState } from './rail/useRailNavCollapseState';
 import { GLOBAL_SCREEN_ICONS } from './sidebarIcons';
 import { selectionToNavId } from './workspaceNavIds';
+import { PLACE_LABEL, PLACE_NAV_ID } from './workspaceRoute';
 import type { WorkspaceSelection } from './workspaceSelection';
+
+export function RailBrand() {
+	return (
+		<div className="keska-rail-nav__brand">
+			<OrmenMark className="keska-rail-nav__brand-mark" />
+			<span className="keska-rail-nav__item-label epci-rail-word">Ormen</span>
+		</div>
+	);
+}
 
 export type WorkspaceSidebarProps = {
 	globalScreens: GlobalScreen[];
@@ -62,10 +67,7 @@ export function WorkspaceSidebar({
 
 	return (
 		<div className={cn(KESKA_RAIL_NAV, KESKA_RAIL_NAV_EXPANDED, 'epci-workspace-nav h-full min-h-0')}>
-			<div className="keska-rail-nav__brand">
-				<KeskaRailNavBrand />
-				<span className="keska-rail-nav__item-label">Merer AI</span>
-			</div>
+			<RailBrand />
 			<ScrollArea className="min-h-0 w-full flex-1" contentClassName="pe-0" orientation="vertical" scrollX={false}>
 				<nav aria-label="Workspace navigation" className="keska-rail-nav__list">
 					<div className="keska-rail-nav__section">
@@ -74,7 +76,7 @@ export function WorkspaceSidebar({
 							open={collapse.isSectionOpen(collapse.WORKSPACE_SECTION_ID)}
 							onToggle={() => collapse.toggleSection(collapse.WORKSPACE_SECTION_ID)}
 						/>
-						{collapse.isSectionOpen(collapse.WORKSPACE_SECTION_ID) ? (
+						<NavDisclosure open={collapse.isSectionOpen(collapse.WORKSPACE_SECTION_ID)}>
 							<div className="keska-rail-nav__section-items">
 								{globalScreens.map((screen) => (
 									<GlobalNavRow
@@ -86,8 +88,14 @@ export function WorkspaceSidebar({
 										onSelect={() => onSelect({ kind: 'global', id: screen.id })}
 									/>
 								))}
+								<GlobalNavRow
+									label={PLACE_LABEL['needs-attention']}
+									iconName={GLOBAL_SCREEN_ICONS[PLACE_NAV_ID['needs-attention']] ?? 'TriangleAlert'}
+									selected={activeNavId === selectionToNavId({ kind: 'global', id: PLACE_NAV_ID['needs-attention'] })}
+									onSelect={() => onSelect({ kind: 'global', id: PLACE_NAV_ID['needs-attention'] })}
+								/>
 							</div>
-						) : null}
+						</NavDisclosure>
 					</div>
 
 					<div className="keska-rail-nav__section keska-rail-nav__section--follows">
@@ -101,7 +109,7 @@ export function WorkspaceSidebar({
 								onToggle={() => collapse.setProjectTreeOpen((open) => !open)}
 								onCreateSession={() => onCreateSession({ kind: 'project', id: projectId })}
 							/>
-							{collapse.projectTreeOpen ? (
+							<NavDisclosure open={collapse.projectTreeOpen}>
 								<div className="keska-rail-nav__sublist">
 									{tree.projectSessions.map((thread) => (
 										<SessionNavRow
@@ -115,7 +123,7 @@ export function WorkspaceSidebar({
 										/>
 									))}
 								</div>
-							) : null}
+							</NavDisclosure>
 							{phases.map((phase) => (
 								<PhaseNavGroup
 									key={phase.id}

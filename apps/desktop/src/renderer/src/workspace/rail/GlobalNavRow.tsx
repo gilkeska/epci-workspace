@@ -29,7 +29,18 @@ export function GlobalNavRow({
 					<Icon aria-hidden name={iconName} size={16} strokeWidth={1.5} className="text-current" />
 				</span>
 				<span className="keska-rail-nav__item-label">{label}</span>
-				{count !== undefined ? <span className="keska-rail-nav__item-badge">{count}</span> : null}
+				{count !== undefined && count > 0 ? (
+					<span
+						className={cn(
+							'keska-rail-nav__item-badge tabular-nums',
+							selected
+								? 'border-2 border-surface-hover'
+								: 'border-2 border-[hsl(var(--background))]',
+						)}
+					>
+						{count > 99 ? '99+' : count}
+					</span>
+				) : null}
 			</button>
 		</div>
 	);
