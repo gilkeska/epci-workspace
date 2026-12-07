@@ -17,12 +17,18 @@ import {
 } from '@keska/ui';
 import {
 	type CSSProperties,
+	type MouseEvent,
 	type PointerEvent as ReactPointerEvent,
 	type UIEvent,
 	useMemo,
 	useRef,
 	useState,
 } from 'react';
+import { OpenCell } from '../components/OpenCell';
+import type { PointerContextMenuHandle } from '../components/PointerContextMenu';
+import { PointerContextMenu } from '../components/PointerContextMenu';
+import { inspectAnchorFromEvent, type InspectAnchor } from '../components/inspectAnchor';
+import { RecordInspectPopover } from '../components/RecordInspectPopover';
 import { PLAN_ICONS } from './objectIcons';
 import { NeutralMark } from './recordMarks';
 import { flatten } from './scheduleTree';
@@ -86,6 +92,21 @@ export function ScheduleView({
 	const chartLeft = useRef(0);
 	const ganttRef = useRef<GanttHandle>(null);
 	const syncing = useRef(false);
+	const menuRef = useRef<PointerContextMenuHandle>(null);
+	const [inspectNode, setInspectNode] = useState<PlanNode | null>(null);
+	const [inspectAnchor, setInspectAnchor] = useState<InspectAnchor | null>(null);
+
+	const openPlan = (node: PlanNode, anchor: InspectAnchor) => {
+		setInspectNode(node);
+		setInspectAnchor(anchor);
+	};
+
+	const openPlanMenu = (node: PlanNode, event: MouseEvent) => {
+		menuRef.current?.open(event, [
+			{ type: 'item', label: 'Open', onSelect: () => openPlan(node, inspectAnchorFromEvent(event)) },
+			{ type: 'item', label: 'Copy title', onSelect: () => void navigator.clipboard?.writeText(node.title) },
+		]);
+	};
 
 	const onTreeScroll = (event: UIEvent<HTMLDivElement>) => {
 		if (syncing.current) return;
@@ -185,9 +206,9 @@ export function ScheduleView({
 							</TableHeader>
 							<TableBody>
 								{visible.map(({ node, depth, hasChildren }) => (
-									<TableRow key={node.id}>
+									<TableRow key={node.id} onContextMenu={(event) => openPlanMenu(node, event)}>
 										<TableCell>
-											<span className="inline-flex items-center gap-1" style={{ paddingLeft: depth * 16 }}>
+											<span className="inline-flex min-w-0 items-center gap-1" style={{ paddingLeft: depth * 16 }}>
 												{hasChildren ? (
 													<button
 														type="button"
@@ -213,7 +234,7 @@ export function ScheduleView({
 													strokeWidth={1.5}
 													className="text-text-muted"
 												/>
-												{node.title}
+												<OpenCell label={node.title} onOpen={(anchor) => openPlan(node, anchor)} />
 											</span>
 										</TableCell>
 										{columns === 'progress' && !milestoneOnly ? (
@@ -250,7 +271,7 @@ export function ScheduleView({
 					className="relative z-10 w-px shrink-0 cursor-col-resize bg-[color:var(--border-subtle)] opacity-40 transition-opacity duration-150 hover:opacity-100 after:absolute after:inset-y-0 after:left-1/2 after:w-3 after:-translate-x-1/2"
 					onPointerDown={resize}
 				/>
-				<div className="min-h-0 min-w-0 flex-1">
+				<div className="epci-schedule-gantt flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
 					<Gantt
 						ref={ganttRef}
 						tasks={tasks}
@@ -268,14 +289,42 @@ export function ScheduleView({
 						onScroll={onChartScroll}
 						onTaskClick={(payload) => {
 							const id = taskId(payload);
-							if (id && expanded.has(id)) toggle(id);
-							else if (id && visible.some((row) => row.node.id === id && row.hasChildren)) toggle(id);
+							if (!id) return;
+							const match = nodes.find((node) => node.id === id);
+							if (match) openPlan(match, { clientX: window.innerWidth / 2, clientY: window.innerHeight / 3 });
 						}}
 					/>
 				</div>
 			</div>
+			<PointerContextMenu ref={menuRef} />
+			<RecordInspectPopover
+				open={inspectNode !== null && inspectAnchor !== null}
+				anchor={inspectAnchor}
+				title={inspectNode?.title ?? ''}
+				fields={inspectNode ? planInspectFields(inspectNode) : []}
+				onOpenChange={(next) => {
+					if (!next) {
+						setInspectNode(null);
+						setInspectAnchor(null);
+					}
+				}}
+			/>
 		</div>
 	);
+}
+
+function planInspectFields(node: PlanNode) {
+	return [
+		{ label: 'Kind', value: node.kind },
+		{ label: 'Assignee', value: node.assignee || '—' },
+		{ label: 'Discipline', value: node.discipline || '—' },
+		{ label: 'Start', value: node.startDate },
+		{ label: 'End', value: node.endDate },
+		{ label: 'Planned hours', value: String(node.plannedHours) },
+		{ label: 'Actual hours', value: String(node.actualHours) },
+		{ label: 'Planned %', value: `${Math.round(node.plannedPercent)}%` },
+		{ label: 'Actual %', value: `${Math.round(node.actualPercent)}%` },
+	];
 }
 
 function parentIds(nodes: PlanNode[]) {

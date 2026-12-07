@@ -21,12 +21,71 @@ service NavigationService {
   rpc GetWorkModule(GetWorkModuleRequest) returns (WorkModuleView);
   rpc ListWorkItems(ListWorkItemsRequest) returns (ListWorkItemsResponse);
   rpc UpdateWorkItemStatus(UpdateWorkItemStatusRequest) returns (WorkItem);
+  rpc UpdateWorkItem(UpdateWorkItemRequest) returns (WorkItem);
+  rpc CreateWorkItem(CreateWorkItemRequest) returns (WorkItem);
   rpc GetMasterPlan(GetMasterPlanRequest) returns (PlanSchedule);
   rpc GetProjectPlan(GetProjectPlanRequest) returns (PlanSchedule);
   rpc ListLibraryRecords(ListLibraryRecordsRequest) returns (ListLibraryRecordsResponse);
   rpc ListWorkflows(ListWorkflowsRequest) returns (ListWorkflowsResponse);
   rpc GetWorkflow(GetWorkflowRequest) returns (Workflow);
   rpc ListCompanyCatalog(ListCompanyCatalogRequest) returns (ListCompanyCatalogResponse);
+  rpc GetVocabularies(GetVocabulariesRequest) returns (Vocabularies);
+  rpc GetNormLibrary(GetNormLibraryRequest) returns (NormLibrary);
+  rpc MapTerm(MapTermRequest) returns (Vocabularies);
+  rpc ListEpciUsers(ListEpciUsersRequest) returns (ListEpciUsersResponse);
+  rpc GetEpciSession(GetEpciSessionRequest) returns (EpciUser);
+  rpc SwitchEpciSession(SwitchEpciSessionRequest) returns (EpciUser);
+  rpc ListEpciDocuments(ListEpciDocumentsRequest) returns (ListEpciDocumentsResponse);
+  rpc GetEpciDocument(GetEpciDocumentRequest) returns (EpciDocument);
+  rpc SaveEpciDocument(SaveEpciDocumentRequest) returns (EpciDocument);
+  rpc ChangeEpciDocumentStatus(ChangeEpciDocumentStatusRequest) returns (ChangeEpciDocumentStatusResponse);
+  rpc AttestEpciReview(AttestEpciReviewRequest) returns (EpciDocument);
+  rpc ListEpciRevisions(ListEpciRevisionsRequest) returns (ListEpciRevisionsResponse);
+  rpc LintEpciDocument(LintEpciDocumentRequest) returns (LintEpciDocumentResponse);
+  rpc ListEpciAudit(ListEpciAuditRequest) returns (ListEpciAuditResponse);
+  rpc ListEpciDocumentTypes(ListEpciDocumentTypesRequest) returns (ListEpciDocumentTypesResponse);
+  rpc CreateEpciDocument(CreateEpciDocumentRequest) returns (EpciDocument);
+  rpc ListEpciWorkflowTemplates(ListEpciWorkflowTemplatesRequest) returns (ListEpciWorkflowTemplatesResponse);
+  rpc GetEpciWorkflowTemplate(GetEpciWorkflowTemplateRequest) returns (EpciWorkflowTemplate);
+  rpc BuildContextPack(BuildEpciContextPackRequest) returns (EpciContextPack);
+  rpc CreateHandover(CreateEpciHandoverRequest) returns (EpciHandover);
+  rpc RespondHandover(RespondEpciHandoverRequest) returns (EpciHandover);
+  rpc ListHandovers(ListEpciHandoversRequest) returns (ListEpciHandoversResponse);
+  rpc PromoteChecklistItem(PromoteChecklistItemRequest) returns (EpciTask);
+  rpc StartChecklistRun(StartChecklistRunRequest) returns (EpciDocument);
+  rpc PromoteWorksheetRow(PromoteWorksheetRowRequest) returns (EpciTask);
+  rpc CheckRelease(CheckReleaseRequest) returns (CheckReleaseResponse);
+  rpc GetEstimate(GetEstimateRequest) returns (EpciEstimate);
+  rpc SaveEstimateLine(SaveEstimateLineRequest) returns (EpciEstimateLine);
+  rpc ComputeEstimate(ComputeEstimateRequest) returns (EstimateComputation);
+  rpc FreezeEstimate(FreezeEstimateRequest) returns (EpciEstimate);
+  rpc ListFindings(ListFindingsRequest) returns (ListFindingsResponse);
+  rpc DismissFinding(DismissFindingRequest) returns (EpciFinding);
+  rpc GetProposal(GetProposalRequest) returns (EpciProposal);
+  rpc DecideProposal(DecideProposalRequest) returns (DecideProposalResponse);
+  rpc ImportCompanyData(ImportCompanyDataRequest) returns (CompanyImportSession);
+  rpc PublishCompanyData(PublishCompanyDataRequest) returns (CompanyData);
+  rpc PreviewTemplate(PreviewTemplateRequest) returns (TemplatePreview);
+  rpc CreateProjectFromTemplate(CreateProjectFromTemplateRequest) returns (EpciProject);
+  rpc ListComments(ListCommentsRequest) returns (ListCommentsResponse);
+  rpc AddComment(AddCommentRequest) returns (EpciComment);
+  rpc ReplyComment(ReplyCommentRequest) returns (EpciComment);
+  rpc ResolveComment(ResolveCommentRequest) returns (EpciComment);
+  rpc ListSuggestions(ListSuggestionsRequest) returns (ListSuggestionsResponse);
+  rpc DecideSuggestion(DecideSuggestionRequest) returns (EpciSuggestion);
+  rpc DecideAllSuggestions(DecideAllSuggestionsRequest) returns (DecideAllSuggestionsResponse);
+  rpc ListTasks(ListTasksRequest) returns (ListTasksResponse);
+  rpc ListMyWork(ListMyWorkRequest) returns (ListMyWorkResponse);
+  rpc UpdateTask(UpdateTaskRequest) returns (EpciTask);
+  rpc ListDeliverables(ListDeliverablesRequest) returns (ListDeliverablesResponse);
+  rpc UpdateDeliverable(UpdateDeliverableRequest) returns (EpciDeliverable);
+  rpc ListTags(ListTagsRequest) returns (ListTagsResponse);
+  rpc ParkTerm(ParkTermRequest) returns (Vocabularies);
+  rpc SaveVocabulary(SaveVocabularyRequest) returns (Vocabularies);
+  rpc SaveNormLibrary(SaveNormLibraryRequest) returns (NormLibrary);
+  rpc GetPolicy(GetPolicyRequest) returns (CompanyPolicy);
+  rpc SavePolicy(SavePolicyRequest) returns (CompanyPolicy);
+  rpc CompileRequisition(CompileRequisitionRequest) returns (CompileRequisitionResponse);
 }
 
 service MessageService {
@@ -211,6 +270,23 @@ message ListWorkItemsResponse {
 message UpdateWorkItemStatusRequest {
   string id = 1;
   string status = 2;
+}
+
+message UpdateWorkItemRequest {
+  string id = 1;
+  optional string title = 2;
+  optional string status = 3;
+  optional string priority = 4;
+  optional string start_date = 5;
+  optional string end_date = 6;
+}
+
+message CreateWorkItemRequest {
+  string title = 1;
+  string project_title = 2;
+  string assignee = 3;
+  string start_date = 4;
+  string end_date = 5;
 }
 
 enum PlanNodeKind {
@@ -574,4 +650,766 @@ message GetDocumentRequest {
 message UpdateDocumentRequest {
   string id = 1;
   string body = 2;
+}
+
+message GetVocabulariesRequest {
+  int32 version = 1;
+}
+
+message StatusDef {
+  string id = 1;
+  string code = 2;
+  string label = 3;
+  string kind = 4;
+  int32 order = 5;
+}
+
+message DisciplineDef {
+  string id = 1;
+  string code = 2;
+  string name = 3;
+  string family = 4;
+}
+
+message UnitDef {
+  string id = 1;
+  string label = 2;
+  string unit_kind = 3;
+  string deliverable_kind = 4;
+}
+
+message RoleDef {
+  string id = 1;
+  string name = 2;
+  repeated string rights = 3;
+}
+
+message TermSuggestion {
+  string kind = 1;
+  double confidence = 2;
+}
+
+message UnmappedTerm {
+  string id = 1;
+  string term = 2;
+  string family = 3;
+  TermSuggestion suggestion = 4;
+  bool parked = 5;
+}
+
+message Vocabularies {
+  repeated StatusDef statuses = 1;
+  repeated DisciplineDef disciplines = 2;
+  repeated UnitDef units = 3;
+  repeated RoleDef roles = 4;
+  repeated UnmappedTerm unmapped = 5;
+}
+
+message PercentOf {
+  string basis = 1;
+  double percent = 2;
+}
+
+message ActivityType {
+  string id = 1;
+  string name = 2;
+  string discipline_id = 3;
+  string block = 4;
+  string activity_kind = 5;
+  string unit_id = 6;
+  optional double norm_new = 7;
+  optional double norm_mod = 8;
+  PercentOf percent_of = 9;
+  string produces_deliverable_kind = 10;
+}
+
+message NormLibrary {
+  string id = 1;
+  int32 version = 2;
+  string effective_from = 3;
+  repeated ActivityType activity_types = 4;
+}
+
+message GetNormLibraryRequest {
+  int32 version = 1;
+}
+
+message MapTermRequest {
+  string id = 1;
+  string kind = 2;
+}
+
+message EpciUser {
+  string id = 1;
+  string name = 2;
+  string role_id = 3;
+}
+
+message ListEpciUsersRequest {}
+
+message ListEpciUsersResponse {
+  repeated EpciUser users = 1;
+}
+
+message GetEpciSessionRequest {}
+
+message SwitchEpciSessionRequest {
+  string id = 1;
+}
+
+message EpciDocument {
+  string id = 1;
+  string project_id = 2;
+  string type_id = 3;
+  string title = 4;
+  string revision = 5;
+  string status_id = 6;
+  string owner_id = 7;
+  string markdown = 8;
+  string updated_at = 9;
+  string updated_by = 10;
+  string notice = 11;
+}
+
+message EpciDocumentSummary {
+  string id = 1;
+  string project_id = 2;
+  string type_id = 3;
+  string title = 4;
+  string revision = 5;
+  string status_id = 6;
+  string owner_id = 7;
+}
+
+message ListEpciDocumentsRequest {
+  string project_id = 1;
+}
+
+message ListEpciDocumentsResponse {
+  repeated EpciDocumentSummary documents = 1;
+}
+
+message GetEpciDocumentRequest {
+  string id = 1;
+}
+
+message SaveEpciDocumentRequest {
+  string id = 1;
+  string markdown = 2;
+  string base_revision = 3;
+}
+
+message EpciRevision {
+  string revision = 1;
+  string markdown = 2;
+  string updated_at = 3;
+  string updated_by = 4;
+  string note = 5;
+}
+
+message ListEpciRevisionsRequest {
+  string id = 1;
+}
+
+message ListEpciRevisionsResponse {
+  repeated EpciRevision revisions = 1;
+}
+
+message EpciLintResult {
+  string rule_id = 1;
+  string severity = 2;
+  string message = 3;
+  string section_id = 4;
+  string row_id = 5;
+}
+
+message LintEpciDocumentRequest {
+  string id = 1;
+}
+
+message LintEpciDocumentResponse {
+  repeated EpciLintResult results = 1;
+}
+
+message ChangeEpciDocumentStatusRequest {
+  string document_id = 1;
+  string status_id = 2;
+  string reason = 3;
+}
+
+message ChangeEpciDocumentStatusResponse {
+  EpciDocument document = 1;
+  repeated EpciLintResult warnings = 2;
+}
+
+message AttestEpciReviewRequest {
+  string document_id = 1;
+  string depth = 2;
+  repeated string sections_reviewed = 3;
+  string note = 4;
+}
+
+message EpciAuditEntry {
+  string id = 1;
+  string object_id = 2;
+  string at = 3;
+  string by_id = 4;
+  bool by_agent = 5;
+  string action = 6;
+  string note = 7;
+}
+
+message EpciDocumentTypeSummary {
+  string id = 1;
+  string name = 2;
+  string editor = 3;
+}
+
+message ListEpciDocumentTypesRequest {}
+
+message ListEpciDocumentTypesResponse {
+  repeated EpciDocumentTypeSummary types = 1;
+}
+
+message CreateEpciDocumentRequest {
+  string project_id = 1;
+  string type_id = 2;
+  string title = 3;
+}
+
+message ListEpciAuditRequest {
+  string object_id = 1;
+}
+
+message ListEpciAuditResponse {
+  repeated EpciAuditEntry entries = 1;
+}
+
+message EpciContextPack {
+  string state = 1;
+  repeated string open_questions = 2;
+  repeated string changed_since_last_issue = 3;
+  repeated string sources = 4;
+}
+
+message EpciHandover {
+  string id = 1;
+  string project_id = 2;
+  string kind = 3;
+  string document_id = 4;
+  repeated string section_ids = 5;
+  repeated string row_ids = 6;
+  string from_id = 7;
+  string to_id = 8;
+  string note = 9;
+  string expectation = 10;
+  EpciContextPack context_pack = 11;
+  string state = 12;
+  string created_at = 13;
+  string due_at = 14;
+}
+
+message BuildEpciContextPackRequest {
+  string document_id = 1;
+}
+
+message CreateEpciHandoverRequest {
+  string document_id = 1;
+  string kind = 2;
+  repeated string section_ids = 3;
+  repeated string row_ids = 4;
+  string to_id = 5;
+  string note = 6;
+  string expectation = 7;
+  string due_at = 8;
+}
+
+message RespondEpciHandoverRequest {
+  string handover_id = 1;
+  string action = 2;
+}
+
+message ListEpciHandoversRequest {
+  string document_id = 1;
+}
+
+message ListEpciHandoversResponse {
+  repeated EpciHandover handovers = 1;
+}
+
+message EpciWorkflowTemplate {
+  string id = 1;
+  string title = 2;
+  string markdown = 3;
+  string object_type = 4;
+  repeated EpciWorkflowInput inputs = 5;
+}
+
+message EpciWorkflowInput {
+  string name = 1;
+  string type = 2;
+}
+
+message ListEpciWorkflowTemplatesRequest {}
+
+message ListEpciWorkflowTemplatesResponse {
+  repeated EpciWorkflowTemplate templates = 1;
+}
+
+message GetEpciWorkflowTemplateRequest {
+  string id = 1;
+}
+
+message EpciTaskSource {
+  string type = 1;
+  string id = 2;
+}
+
+// A task created by promoting a checklist item or a worksheet row.
+message EpciTask {
+  string id = 1;
+  string project_id = 2;
+  string title = 3;
+  string discipline = 4;
+  string assignee = 5;
+  bool assigned = 6;
+  EpciTaskSource source = 7;
+  string status = 10;
+  string created_at = 11;
+  string created_by = 12;
+}
+
+message PromoteChecklistItemRequest {
+  string document_id = 1;
+  string item_id = 2;
+}
+
+message StartChecklistRunRequest {
+  string template_document_id = 1;
+}
+
+message PromoteWorksheetRowRequest {
+  string document_id = 1;
+  string row_id = 2;
+}
+
+message CheckReleaseRequest {
+  string package_document_id = 1;
+}
+
+message ReleaseCondition {
+  string id = 1;
+  string label = 2;
+  bool satisfied = 3;
+  string message = 4;
+}
+
+message CheckReleaseResponse {
+  bool ready = 1;
+  repeated ReleaseCondition conditions = 2;
+  repeated EpciLintResult lint = 3;
+}
+
+message EpciEstimateLine {
+  string id = 1;
+  string project_id = 2;
+  string activity_type_id = 3;
+  string discipline_id = 4;
+  string unit_id = 5;
+  optional double quantity = 6;
+  optional double quantity_mod = 7;
+  double norm_hours = 8;
+  string mode = 9;
+  optional bool included = 10;
+}
+
+message EpciEstimate {
+  string id = 1;
+  string project_id = 2;
+  string mode = 3;
+  repeated EpciEstimateLine lines = 4;
+  bool frozen = 5;
+  int32 norm_library_version = 6;
+}
+
+message GetEstimateRequest {
+  string project_id = 1;
+}
+
+message SaveEstimateLineRequest {
+  string estimate_id = 1;
+  EpciEstimateLine line = 2;
+}
+
+message ComputeEstimateRequest {
+  string estimate_id = 1;
+}
+
+message FreezeEstimateRequest {
+  string estimate_id = 1;
+}
+
+message EstimateLineHours {
+  string line_id = 1;
+  double hours = 2;
+}
+
+message EstimateComputation {
+  string estimate_id = 1;
+  repeated EstimateLineHours lines = 2;
+  double total_hours = 3;
+  map<string, double> per_discipline = 4;
+  map<string, double> per_block = 5;
+}
+
+message EpciChange {
+  string op = 1;
+  string object_type = 2;
+  string object_id = 3;
+  string patch_json = 4;
+}
+
+message EpciProposal {
+  string id = 1;
+  string created_by = 2;
+  string summary = 3;
+  repeated EpciChange changes = 4;
+  string state = 5;
+  string finding_id = 6;
+}
+
+message EpciFinding {
+  string id = 1;
+  string project_id = 2;
+  string monitor_id = 3;
+  string title = 4;
+  repeated string evidence = 5;
+  repeated string object_refs = 6;
+  string state = 7;
+  string proposal_id = 8;
+}
+
+message ListFindingsRequest {
+  string project_id = 1;
+}
+
+message ListFindingsResponse {
+  repeated EpciFinding findings = 1;
+}
+
+message DismissFindingRequest {
+  string id = 1;
+  string reason = 2;
+}
+
+message GetProposalRequest {
+  string id = 1;
+}
+
+message DecideProposalRequest {
+  string id = 1;
+  string decision = 2;
+}
+
+message DecideProposalResponse {
+  EpciProposal proposal = 1;
+  EpciFinding finding = 2;
+}
+
+message CompanyDelta {
+  string id = 1;
+  string kind = 2;
+  string label = 3;
+  string detail = 4;
+}
+
+message CompanyImportSession {
+  string id = 1;
+  string source = 2;
+  string state = 3;
+  repeated CompanyDelta deltas = 4;
+  int32 unmapped_count = 5;
+  int32 version = 6;
+  repeated string parked_ids = 7;
+}
+
+message ImportCompanyDataRequest {
+  string source = 1;
+}
+
+message CompanyDataChangelogEntry {
+  string id = 1;
+  int32 version = 2;
+  string note = 3;
+  string approved_by = 4;
+  string at = 5;
+}
+
+message CompanyData {
+  int32 version = 1;
+  string note = 2;
+  string approved_by = 3;
+  string at = 4;
+  repeated CompanyDataChangelogEntry changelog = 5;
+}
+
+message PublishCompanyDataRequest {
+  string note = 1;
+}
+
+message TemplateInputEntry {
+  string name = 1;
+  string value = 2;
+}
+
+message PreviewTemplateRequest {
+  string template_id = 1;
+  repeated TemplateInputEntry inputs = 2;
+}
+
+message TemplatePreviewInput {
+  string name = 1;
+  string type = 2;
+  bool included = 3;
+}
+
+message TemplatePreviewItem {
+  string id = 1;
+  string title = 2;
+  string owner = 3;
+}
+
+message TemplatePreview {
+  string template_id = 1;
+  string title = 2;
+  repeated TemplatePreviewInput inputs = 3;
+  repeated TemplatePreviewItem deliverables = 4;
+  repeated TemplatePreviewItem tasks = 5;
+  repeated TemplatePreviewItem studies = 6;
+}
+
+message CreateProjectFromTemplateRequest {
+  string template_id = 1;
+  repeated TemplateInputEntry inputs = 2;
+}
+
+message EpciProject {
+  string id = 1;
+  string title = 2;
+  string template_id = 3;
+  int32 company_data_version = 4;
+  repeated TemplateInputEntry inputs = 5;
+  repeated EpciTask tasks = 6;
+  repeated EpciDeliverable deliverables = 7;
+  repeated string tags = 8;
+}
+
+message EpciDeliverable {
+  string id = 1;
+  string project_id = 2;
+  string title = 3;
+  string kind = 4;
+  string status = 5;
+}
+
+message EpciAnchorCell {
+  string row_id = 1;
+  string col_id = 2;
+}
+
+message EpciAnchor {
+  string block_id = 1;
+  optional int32 from = 2;
+  optional int32 to = 3;
+  EpciAnchorCell cell = 4;
+}
+
+message EpciCommentReply {
+  string id = 1;
+  string author_id = 2;
+  string body = 3;
+  string at = 4;
+}
+
+message EpciComment {
+  string id = 1;
+  string document_id = 2;
+  EpciAnchor anchor = 3;
+  string author_id = 4;
+  string body = 5;
+  string at = 6;
+  bool resolved = 7;
+  repeated EpciCommentReply replies = 8;
+}
+
+message ListCommentsRequest {
+  string document_id = 1;
+  bool include_resolved = 2;
+}
+
+message ListCommentsResponse {
+  repeated EpciComment comments = 1;
+}
+
+message AddCommentRequest {
+  string document_id = 1;
+  EpciAnchor anchor = 2;
+  string body = 3;
+}
+
+message ReplyCommentRequest {
+  string comment_id = 1;
+  string body = 2;
+}
+
+message ResolveCommentRequest {
+  string comment_id = 1;
+}
+
+message EpciSuggestion {
+  string id = 1;
+  string document_id = 2;
+  EpciAnchor anchor = 3;
+  string author_id = 4;
+  bool by_agent = 5;
+  string kind = 6;
+  optional string text = 7;
+  optional string replacement = 8;
+  string state = 9;
+  string at = 10;
+  optional string run_id = 11;
+  bool incomplete = 12;
+}
+
+message ListSuggestionsRequest {
+  string document_id = 1;
+  string author_id = 2;
+}
+
+message ListSuggestionsResponse {
+  repeated EpciSuggestion suggestions = 1;
+}
+
+message DecideSuggestionRequest {
+  string id = 1;
+  string decision = 2;
+}
+
+message DecideAllSuggestionsRequest {
+  string document_id = 1;
+  string decision = 2;
+  string author_id = 3;
+}
+
+message DecideAllSuggestionsResponse {
+  repeated EpciSuggestion decided = 1;
+}
+
+// Tasks, deliverables and tags (spec 7.1). Guide, don't gate: statuses and
+// kinds are free text on the wire; the server validates only what the
+// contract types require and every error names the way past.
+message ListTasksRequest {
+  string project_id = 1;
+}
+
+message ListTasksResponse {
+  repeated EpciTask tasks = 1;
+}
+
+message ListMyWorkRequest {}
+
+message ListMyWorkResponse {
+  repeated EpciTask items = 1;
+}
+
+message UpdateTaskRequest {
+  string id = 1;
+  optional string title = 2;
+  optional string status = 3;
+  optional string discipline = 4;
+  optional string assignee = 5;
+}
+
+message ListDeliverablesRequest {
+  string project_id = 1;
+}
+
+message ListDeliverablesResponse {
+  repeated EpciDeliverable deliverables = 1;
+}
+
+message UpdateDeliverableRequest {
+  string id = 1;
+  optional string title = 2;
+  optional string status = 3;
+  optional string kind = 4;
+}
+
+message EpciTag {
+  string id = 1;
+  string project_id = 2;
+  string code = 3;
+  string kind = 4;
+  string description = 5;
+  repeated string relations = 6;
+}
+
+message ListTagsRequest {
+  string project_id = 1;
+}
+
+message ListTagsResponse {
+  repeated EpciTag tags = 1;
+}
+
+message ParkTermRequest {
+  string id = 1;
+  bool parked = 2;
+}
+
+message SaveVocabularyRequest {
+  Vocabularies vocabularies = 1;
+  string note = 2;
+}
+
+message SaveNormLibraryRequest {
+  NormLibrary library = 1;
+  string note = 2;
+}
+
+message MonitorConfig {
+  string id = 1;
+  string name = 2;
+  bool enabled = 3;
+  optional double threshold = 4;
+  string autonomy = 5;
+}
+
+message CompanyPolicy {
+  string id = 1;
+  string review_default_depth = 2;
+  bool safety_types_full_review = 3;
+  repeated MonitorConfig monitors = 4;
+}
+
+message GetPolicyRequest {}
+
+message SavePolicyRequest {
+  CompanyPolicy policy = 1;
+  string note = 2;
+}
+
+message CompileRequisitionRequest {
+  string package_doc_id = 1;
+}
+
+message RequisitionSection {
+  string section_id = 1;
+  string title = 2;
+  string text = 3;
+}
+
+message CompileRequisitionResponse {
+  string package_doc_id = 1;
+  repeated RequisitionSection sections = 2;
 }

@@ -14,6 +14,7 @@
     "dist:dir": "bun run build && electron-builder --dir --linux",
     "dist:ci": "bun run build && electron-builder --linux --win",
     "test": "vitest run",
+    "test:e2e": "playwright install ffmpeg && playwright test",
     "typecheck": "tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.web.json --noEmit"
   },
   "dependencies": {
@@ -28,9 +29,22 @@
     "eventemitter3": "^5.0.4",
     "react": "~19.2.0",
     "react-dom": "~19.2.0",
-    "react-router": "^7.9.4"
+    "react-router": "^7.9.4",
+    "@tiptap/core": "3.23.1",
+    "@tiptap/extension-bold": "3.23.1",
+    "@tiptap/extension-document": "3.23.1",
+    "@tiptap/extension-heading": "3.23.1",
+    "@tiptap/extension-italic": "3.23.1",
+    "@tiptap/extension-link": "3.23.1",
+    "@tiptap/extension-paragraph": "3.23.1",
+    "@tiptap/extension-placeholder": "3.23.1",
+    "@tiptap/extension-text": "3.23.1",
+    "@tiptap/pm": "3.23.1",
+    "@tiptap/react": "3.23.1",
+    "prosemirror-tables": "^1.8.5"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/vite": "^4.1.8",
     "@testing-library/react": "^16.3.0",
     "@types/react": "~19.2.7",

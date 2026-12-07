@@ -1,5 +1,5 @@
 appId: io.keska.epci.workspace
-productName: EPCI Workspace
+productName: Ormen
 directories:
   output: release
 files:

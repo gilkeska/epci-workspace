@@ -8,7 +8,7 @@ describe('SessionCommonTopics', () => {
 		const onSelectTopic = vi.fn();
 		render(<SessionCommonTopics onSelectTopic={onSelectTopic} />);
 
-		expect(screen.getByRole('heading', { name: 'Common topics' })).toBeTruthy();
+		expect(screen.getByRole('heading', { name: 'Start here' })).toBeTruthy();
 
 		fireEvent.click(screen.getByRole('button', { name: /Master plan/i }));
 

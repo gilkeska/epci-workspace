@@ -105,10 +105,62 @@ describe('workspace connect server', () => {
 		});
 
 		const sent = await authed.messages.sendMessage({ threadId: 'thread-turnaround', body: 'Check the blinds' });
-		expect(sent.assistantMessage?.body).toBe('Noted: Check the blinds');
+		expect(sent.assistantMessage?.body).toContain('suggestions on the canvas');
 
 		const saved = await authed.documents.updateDocument({ id: 'doc-isolation', body: 'Updated blinds.' });
 		expect(saved.body).toBe('Updated blinds.');
 		await expect(authed.documents.getDocument({ id: 'missing' })).rejects.toMatchObject({ code: Code.NotFound });
+	});
+});
+
+describe('epci status and review over Connect', () => {
+	it('changes status with warnings, gates issue without a reason, and attests', async () => {
+		const { port } = await listen();
+		const authed = clients(port, 'dev-token');
+
+		const changed = await authed.navigation.changeEpciDocumentStatus({ documentId: 'DOC-0042', statusId: 'st-ifr' });
+		expect(changed.document?.statusId).toBe('st-ifr');
+		expect(changed.warnings.length).toBeGreaterThan(0);
+
+		await expect(
+			authed.navigation.changeEpciDocumentStatus({ documentId: 'DOC-0042', statusId: 'st-issued', reason: '' }),
+		).rejects.toMatchObject({ code: Code.InvalidArgument });
+
+		const issued = await authed.navigation.changeEpciDocumentStatus({
+			documentId: 'DOC-0042',
+			statusId: 'st-issued',
+			reason: 'verified for verification run',
+		});
+		expect(issued.document?.statusId).toBe('st-issued');
+
+		const attested = await authed.navigation.attestEpciReview({
+			documentId: 'DOC-0042',
+			depth: 'full',
+			sectionsReviewed: ['purpose'],
+			note: 'reviewed',
+		});
+		expect(attested.ownerId).toBe('u-ola');
+		await expect(
+			authed.navigation.attestEpciReview({ documentId: 'DOC-0042', depth: 'rubber', sectionsReviewed: [], note: '' }),
+		).rejects.toMatchObject({ code: Code.InvalidArgument });
+	});
+
+	it('surfaces the advisory save notice over the wire', async () => {
+		const { port } = await listen();
+		const authed = clients(port, 'dev-token');
+		await authed.navigation.createHandover({
+			documentId: 'DOC-0042',
+			kind: 'input',
+			toId: 'u-kari',
+			note: 'Take a look',
+			expectation: 'Provide input by date',
+		});
+		const current = await authed.navigation.getEpciDocument({ id: 'DOC-0042' });
+		const saved = await authed.navigation.saveEpciDocument({
+			id: 'DOC-0042',
+			markdown: current.markdown,
+			baseRevision: current.revision,
+		});
+		expect(saved.notice).toContain('handed over');
 	});
 });

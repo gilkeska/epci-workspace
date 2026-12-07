@@ -1,7 +1,12 @@
 import type { LibraryKindName, LibraryRecord, WorkScope, WorkspaceClient } from '@epci/client';
 import { Badge, Icon, Pagination, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@keska/ui';
-import { useMemo, useState } from 'react';
+import { type MouseEvent, useMemo, useRef, useState } from 'react';
 import { FilterButton } from '../components/FilterButton';
+import type { PointerContextMenuHandle } from '../components/PointerContextMenu';
+import { PointerContextMenu } from '../components/PointerContextMenu';
+import { OpenCell } from '../components/OpenCell';
+import { inspectAnchorFromEvent, type InspectAnchor } from '../components/inspectAnchor';
+import { RecordInspectPopover } from '../components/RecordInspectPopover';
 import { RecordPage } from '../components/RecordPage';
 import { StatusFilter } from '../components/StatusFilter';
 import { ViewPills } from '../components/ViewPills';
@@ -13,6 +18,20 @@ import { useWorkspaceQuery } from './useWorkspaceQuery';
 
 function recordStatus(row: LibraryRecord): string {
 	return 'status' in row ? row.status : '';
+}
+
+function recordTitle(row: LibraryRecord, kind: LibraryKindName): string {
+	const columns = LIBRARY_COLUMNS[kind];
+	const titleColumn = columns.find((column) => column.label === 'Title' || column.label === 'Document');
+	return titleColumn?.read(row) || row.id;
+}
+
+async function copyText(text: string) {
+	try {
+		await navigator.clipboard.writeText(text);
+	} catch {
+		// ignore
+	}
 }
 
 const KINDS: { value: LibraryKindName; label: string; icon: string }[] = [
@@ -32,6 +51,9 @@ export function LibraryScreen({ client, scope }: { client: WorkspaceClient; scop
 	const [kind, setKind] = useState<LibraryKindName>('phase');
 	const [status, setStatus] = useState<Set<string>>(() => new Set());
 	const [page, setPage] = useState(1);
+	const [inspectRow, setInspectRow] = useState<LibraryRecord | null>(null);
+	const [inspectAnchor, setInspectAnchor] = useState<InspectAnchor | null>(null);
+	const menuRef = useRef<PointerContextMenuHandle>(null);
 	const query = useWorkspaceQuery(`library:${scope.kind}:${scope.id}:${kind}`, () =>
 		client.listLibraryRecords(scope, kind),
 	);
@@ -40,6 +62,27 @@ export function LibraryScreen({ client, scope }: { client: WorkspaceClient; scop
 	const statuses = useMemo(() => [...new Set(records.map(recordStatus).filter(Boolean))], [records]);
 	const filtered = status.size === 0 ? records : records.filter((row) => status.has(recordStatus(row)));
 	const pageRows = filtered.slice((page - 1) * 25, page * 25);
+
+	const openRow = (row: LibraryRecord, anchor: InspectAnchor) => {
+		setInspectRow(row);
+		setInspectAnchor(anchor);
+	};
+
+	const openRowMenu = (row: LibraryRecord, event: MouseEvent) => {
+		const title = recordTitle(row, kind);
+		menuRef.current?.open(event, [
+			{ type: 'item', label: 'Open', onSelect: () => openRow(row, inspectAnchorFromEvent(event)) },
+			{ type: 'separator' },
+			{ type: 'item', label: 'Copy title', onSelect: () => void copyText(title) },
+		]);
+	};
+
+	const inspectFields = inspectRow
+		? columns.map((column) => ({
+				label: column.label,
+				value: column.read(inspectRow) || '—',
+			}))
+		: [];
 
 	return (
 		<RecordPage
@@ -94,13 +137,19 @@ export function LibraryScreen({ client, scope }: { client: WorkspaceClient; scop
 							</TableHeader>
 							<TableBody>
 								{pageRows.map((row) => (
-									<TableRow key={row.id}>
+									<TableRow
+										key={row.id}
+										className="cursor-pointer"
+										onClick={(event) => openRow(row, inspectAnchorFromEvent(event))}
+										onContextMenu={(event) => openRowMenu(row, event)}
+									>
 										{columns.map((column) => {
 											const value = column.read(row);
+											const isTitle = column.label === 'Title' || column.label === 'Document';
 											return (
 												<TableCell key={column.label}>
-													{column.label === 'Title' || column.label === 'Document' ? (
-														<span className="inline-flex items-center gap-2">
+													{isTitle ? (
+														<span className="inline-flex min-w-0 items-center gap-2">
 															<Icon
 																aria-hidden
 																name={LIBRARY_ICONS[kind]}
@@ -108,7 +157,7 @@ export function LibraryScreen({ client, scope }: { client: WorkspaceClient; scop
 																strokeWidth={1.5}
 																className="text-text-muted"
 															/>
-															{column.badge && value ? <Badge tone={statusTone(value)}>{value}</Badge> : value || '—'}
+															<OpenCell label={value || row.id} onOpen={(anchor) => openRow(row, anchor)} />
 														</span>
 													) : column.label === 'Priority' ? (
 														<PriorityMark priority={value} />
@@ -139,6 +188,19 @@ export function LibraryScreen({ client, scope }: { client: WorkspaceClient; scop
 					/>
 				</div>
 			</QueryState>
+			<PointerContextMenu ref={menuRef} />
+			<RecordInspectPopover
+				open={inspectRow !== null && inspectAnchor !== null}
+				anchor={inspectAnchor}
+				title={inspectRow ? recordTitle(inspectRow, kind) : ''}
+				fields={inspectFields}
+				onOpenChange={(next) => {
+					if (!next) {
+						setInspectRow(null);
+						setInspectAnchor(null);
+					}
+				}}
+			/>
 		</RecordPage>
 	);
 }

@@ -21,7 +21,7 @@ export function QueryState({
 	children: ReactNode;
 }) {
 	const pending = firstProblem(Array.isArray(query) ? query : [query]);
-	if (!pending) return children;
+	if (!pending) return <div className="epci-arrive flex min-h-0 min-w-0 flex-1 flex-col">{children}</div>;
 	if (pending.status === 'loading') {
 		return (
 			<div className="flex flex-1 items-center justify-center p-6">

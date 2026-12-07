@@ -39,3 +39,26 @@ export function formatWindow(start: string, end: string): string {
 	if (!start) return formatDay(end);
 	return `${formatDay(start)} – ${formatDay(end)}`;
 }
+
+/** Inclusive day count between ISO dates, or null when invalid. */
+export function scheduleDayCount(start: string, end: string): number | null {
+	const s = parseIso(start);
+	const e = parseIso(end);
+	if (!s || !e) return null;
+	const diff = Math.round((e.date.getTime() - s.date.getTime()) / 86_400_000);
+	return diff >= 0 ? diff + 1 : null;
+}
+
+/** Peek card schedule — "1 Oct – 15 Oct 2026". */
+export function formatSchedulePeek(start: string, end: string): string {
+	const s = parseIso(start);
+	const e = parseIso(end);
+	if (!s && !e) return '';
+	if (!s) return parseIso(end!)?.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) ?? end;
+	if (!e) return s.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+	const dayMonth = (p: NonNullable<ReturnType<typeof parseIso>>) =>
+		p.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+	const year = e.date.toLocaleDateString('en-GB', { year: 'numeric' });
+	if (start === end) return `${dayMonth(s)} ${year}`;
+	return `${dayMonth(s)} – ${dayMonth(e)} ${year}`;
+}

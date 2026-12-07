@@ -1,8 +1,10 @@
-import type { Project, WorkItem, WorkModuleId, WorkModuleView, WorkspaceClient } from '@epci/client';
+import type { EpciProject, Project, WorkItem, WorkModuleId, WorkModuleView, WorkspaceClient } from '@epci/client';
 import { ChatContainer, type ChatTimelineMessage } from '@keska/chat';
+import { useMemo, useState } from 'react';
 import type { FrameSummary } from './AgreementTable';
 import { CompanyScreen, isCompanyPage } from './company/CompanyScreen';
 import { DiaryScreen } from './DiaryScreen';
+import { type FindingsClient, NeedsAttentionView } from './findings/NeedsAttentionView';
 import { LibraryScreen } from './LibraryScreen';
 import { MasterPlanIndex, MasterPlanScreen } from './MasterPlanScreen';
 import { MyWorkScreen } from './MyWorkScreen';
@@ -24,6 +26,8 @@ export function WorkspaceBody({
 	sessionMode,
 	timelineMessages,
 	onSendMessage,
+	askQuote = null,
+	onClearAskQuote,
 	route,
 	setRoute,
 	openRoute,
@@ -32,16 +36,23 @@ export function WorkspaceBody({
 	frames,
 	projectCounts,
 	workItems,
-	onMoveWork,
+	onUpdateWork,
+	onCreateWork,
+	// biome-ignore lint/correctness/noUnusedFunctionParameters: kept for the caller's API
+	assigneeLabel,
 	onWorkflowTitle,
 	workScope,
 	activeModule,
 	moduleView,
 	agreementTitle,
+	projectTitle,
 }: {
 	sessionMode: boolean;
 	timelineMessages: ChatTimelineMessage[];
 	onSendMessage: (body: string) => void;
+	/** Quoted selection from "Ask agent" on the document. */
+	askQuote?: string | null;
+	onClearAskQuote?: () => void;
 	route: WorkspaceRoute;
 	setRoute: (next: WorkspaceRoute | ((current: WorkspaceRoute) => WorkspaceRoute)) => void;
 	openRoute: (next: WorkspaceRoute) => void;
@@ -50,13 +61,35 @@ export function WorkspaceBody({
 	frames: FrameSummary[];
 	projectCounts: Record<string, number>;
 	workItems: WorkItem[];
-	onMoveWork: (id: string, status: string) => void;
+	onUpdateWork: (id: string, patch: import('./my-work/workItemPatch').WorkItemPatch) => void;
+	onCreateWork?: (input: { title: string; projectTitle: string; startDate: string; endDate: string }) => Promise<void>;
+	assigneeLabel: string;
 	onWorkflowTitle: (title: string) => void;
 	workScope: WorkScopeRef | null;
 	activeModule: WorkModuleId;
 	moduleView: WorkModuleView | null;
 	agreementTitle?: string;
+	projectTitle: string;
 }) {
+	/** Company-data version pinned per project created from a template in this session. */
+	const [projectCompanyDataVersions, setProjectCompanyDataVersions] = useState<Record<string, number>>({});
+	/** The workspace client declares the findings methods optional; guard each call here. */
+	const findingsClient = useMemo<FindingsClient>(
+		() => ({
+			listFindings: (projectId) =>
+				client.listFindings?.(projectId) ?? Promise.reject(new Error('listFindings is not available')),
+			getProposal: (id) => client.getProposal?.(id) ?? Promise.reject(new Error('getProposal is not available')),
+			decideProposal: (id, decision) =>
+				client.decideProposal?.(id, decision) ?? Promise.reject(new Error('decideProposal is not available')),
+			dismissFinding: (id, reason) =>
+				client.dismissFinding?.(id, reason) ?? Promise.reject(new Error('dismissFinding is not available')),
+		}),
+		[client],
+	);
+	const onCreatedProject = (project: EpciProject) => {
+		setProjectCompanyDataVersions((current) => ({ ...current, [project.id]: project.companyDataVersion }));
+		openRoute({ focus: { kind: 'project', id: project.id, module: 'overview' } });
+	};
 	const companyView = route.focus.kind === 'place' && route.focus.place === 'company' ? route.focus.view : 'overview';
 	if (sessionMode) {
 		const sessionEmpty = timelineMessages.length === 0;
@@ -67,20 +100,40 @@ export function WorkspaceBody({
 					composerShellRadius="lg"
 					composerTextareaDensity="comfortable"
 					composerVariant="primary-subtle"
-					emptyHero={<></>}
+					emptyHero={null}
 					emptyInputPlaceholder="Let's get to work"
 					inputPlaceholder="Let's get to work"
 					messages={timelineMessages}
 					showAttachButton={false}
 					showDictationButton={false}
-					onSendMessage={onSendMessage}
+					onSendMessage={(body) => {
+						const quoted = askQuote ? `${askQuote}\n${body}` : body;
+						onClearAskQuote?.();
+						onSendMessage(quoted);
+					}}
 				/>
+				{askQuote ? (
+					<p className="epci-ask-quote">
+						<span>{askQuote}</span>
+						<button type="button" onClick={onClearAskQuote}>
+							Remove
+						</button>
+					</p>
+				) : null}
 				{sessionEmpty ? <SessionCommonTopics onSelectTopic={onSendMessage} /> : null}
 			</div>
 		);
 	}
 	if (route.focus.kind === 'place' && route.focus.place === 'my-work') {
-		return <MyWorkScreen items={workItems} onMove={onMoveWork} />;
+		return (
+			<MyWorkScreen
+				items={workItems}
+				projects={projects}
+				defaultProjectTitle={projectTitle}
+				onUpdateWork={onUpdateWork}
+				onCreateWork={onCreateWork}
+			/>
+		);
 	}
 	if (route.focus.kind === 'place' && route.focus.place === 'master-plan') {
 		return (
@@ -95,6 +148,9 @@ export function WorkspaceBody({
 				}
 			/>
 		);
+	}
+	if (route.focus.kind === 'place' && route.focus.place === 'needs-attention') {
+		return <NeedsAttentionView client={findingsClient} />;
 	}
 	if (route.focus.kind === 'place' && route.focus.place === 'company') {
 		return (
@@ -139,11 +195,22 @@ export function WorkspaceBody({
 	if (workScope && activeModule === 'plan') return <PlanScreen client={client} scope={workScope} />;
 	if (workScope && activeModule === 'library') return <LibraryScreen client={client} scope={workScope} />;
 	if (workScope && moduleView?.module === 'overview') {
-		return <OverviewScreen client={client} scope={workScope} agreementTitle={agreementTitle} />;
+		return (
+			<OverviewScreen
+				client={client}
+				scope={workScope}
+				agreementTitle={agreementTitle}
+				companyDataVersion={workScope.kind === 'project' ? projectCompanyDataVersions[workScope.id] : undefined}
+				onCreatedProject={onCreatedProject}
+			/>
+		);
 	}
 	if (workScope && moduleView?.module === 'diary') return <DiaryScreen view={moduleView} />;
 	if (workScope && moduleView?.module === 'procurement') return <ProcurementScreen view={moduleView} />;
-	if (workScope && moduleView?.module === 'estimation') return <EstimationScreen view={moduleView} />;
+	if (workScope && moduleView?.module === 'estimation') {
+		const projectId = route.focus.kind === 'project' ? route.focus.id : workScope.id;
+		return <EstimationScreen view={moduleView} client={client} projectId={projectId} />;
+	}
 	if (workScope && loadsModuleView(activeModule)) {
 		return <p className="p-6 text-sm text-text-secondary">Loading…</p>;
 	}

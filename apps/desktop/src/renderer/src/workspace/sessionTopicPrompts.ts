@@ -66,5 +66,34 @@ export const SESSION_COMMON_TOPICS: SessionCommonTopic[] = [
 	},
 ];
 
-/** Four topics shown on the empty-session landing row (matches composer width). */
-export const SESSION_LANDING_TOPICS = SESSION_COMMON_TOPICS.slice(0, 4);
+/** Four topics on the empty-session landing row — tied to the seeded session story (DOC-0042). */
+export const SESSION_LANDING_TOPICS: SessionCommonTopic[] = [
+	{
+		id: 'draft-purpose',
+		title: 'Draft Purpose',
+		summary: 'Fill the empty required section',
+		icon: 'Sparkles',
+		prompt: 'Draft the Purpose section for the shutdown and isolation procedure',
+	},
+	{
+		id: 'verifiers',
+		title: 'Isolation verifiers',
+		summary: 'Tags missing a named verifier',
+		icon: 'ListTodo',
+		prompt: 'Which isolation points have no verifier?',
+	},
+	{
+		id: 'issue-ready',
+		title: 'Ready to issue',
+		summary: 'Lint and open items',
+		icon: 'FileText',
+		prompt: 'Is this procedure ready to issue?',
+	},
+	{
+		id: 'open-doc',
+		title: 'Open procedure',
+		summary: 'Review DOC-0042 in the canvas',
+		icon: 'FileText',
+		prompt: 'Open DOC-0042 in the companion',
+	},
+];

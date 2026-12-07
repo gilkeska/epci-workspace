@@ -1,18 +1,20 @@
 import type { WorkModuleId } from '@epci/client';
 import type { WorkspaceSelection } from './workspaceSelection';
 
-export type PlaceId = 'my-work' | 'company' | 'master-plan';
+export type PlaceId = 'my-work' | 'company' | 'master-plan' | 'needs-attention';
 
 export const PLACE_NAV_ID: Record<PlaceId, string> = {
 	'my-work': 'global-my-work',
 	company: 'global-company-standards',
 	'master-plan': 'global-master-plan',
+	'needs-attention': 'global-needs-attention',
 };
 
 export const PLACE_LABEL: Record<PlaceId, string> = {
 	'my-work': 'My Work',
 	company: 'Company',
 	'master-plan': 'Master Plan',
+	'needs-attention': 'Needs Attention',
 };
 
 export function placeFromNavId(id: string): PlaceId | null {

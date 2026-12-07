@@ -1,6 +1,7 @@
-import type { LibraryRecord, WorkspaceClient } from '@epci/client';
+import type { EpciProject, LibraryRecord, WorkspaceClient } from '@epci/client';
 import {
 	Badge,
+	Button,
 	EmptyState,
 	KeskaPage,
 	KeskaSection,
@@ -12,13 +13,14 @@ import {
 	TableHeader,
 	TableRow,
 } from '@keska/ui';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { ObjectTile } from '../../components/ObjectTile';
 import { PageHeader } from '../../components/PageHeader';
 import { formatWhen } from '../format';
 import { QueryState } from '../QueryState';
 import { statusTone } from '../recordMarks';
 import { useWorkspaceQuery } from '../useWorkspaceQuery';
+import { NewProjectDialog, PinnedCompanyDataChip } from './NewProjectDialog';
 
 type WorkScopeRef = { kind: 'project' | 'phase'; id: string };
 
@@ -26,11 +28,17 @@ export function OverviewScreen({
 	client,
 	scope,
 	agreementTitle,
+	companyDataVersion,
+	onCreatedProject,
 }: {
 	client: WorkspaceClient;
 	scope: WorkScopeRef;
 	/** Frame agreement this project sits under. */
 	agreementTitle?: string;
+	/** Company-data version the project is pinned to, when known. */
+	companyDataVersion?: number;
+	/** Fires when a project is created from a template via the New project host. */
+	onCreatedProject?: (project: EpciProject) => void;
 }) {
 	const planQuery = useWorkspaceQuery(`overview-plan:${scope.kind}:${scope.id}`, () => client.getProjectPlan(scope));
 	const documentsQuery = useWorkspaceQuery(`overview-documents:${scope.kind}:${scope.id}`, () =>
@@ -78,6 +86,11 @@ export function OverviewScreen({
 					<div className="flex flex-col gap-6">
 						<div>
 							<PageHeader title="Overview" />
+							{companyDataVersion !== undefined ? (
+								<div className="mt-3">
+									<PinnedCompanyDataChip version={companyDataVersion} />
+								</div>
+							) : null}
 							{facts.length > 0 ? (
 								<dl className="mt-4 flex w-full gap-8">
 									{facts.map((item) => (
@@ -87,6 +100,11 @@ export function OverviewScreen({
 										</div>
 									))}
 								</dl>
+							) : null}
+							{scope.kind === 'project' && onCreatedProject ? (
+								<div className="mt-4">
+									<NewProjectHost client={client} onCreated={onCreatedProject} />
+								</div>
 							) : null}
 						</div>
 						<div className="grid gap-6 md:grid-cols-2">
@@ -157,5 +175,18 @@ export function OverviewScreen({
 				</ScrollAreaWide>
 			</KeskaPage>
 		</QueryState>
+	);
+}
+
+/** Project-home host: the New project button opening the dialog. */
+function NewProjectHost({ client, onCreated }: { client: WorkspaceClient; onCreated: (project: EpciProject) => void }) {
+	const [open, setOpen] = useState(false);
+	return (
+		<>
+			<Button type="button" variant="outline" size="small" onClick={() => setOpen(true)}>
+				New project
+			</Button>
+			<NewProjectDialog open={open} client={client} onOpenChange={setOpen} onCreated={onCreated} />
+		</>
 	);
 }

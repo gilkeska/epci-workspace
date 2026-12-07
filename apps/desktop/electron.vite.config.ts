@@ -32,6 +32,7 @@ export default defineConfig({
 	renderer: {
 		plugins: rendererVitePlugins(),
 		optimizeDeps: rendererOptimizeDeps,
+		resolve: rendererResolve,
 		server: rendererDevServer(),
 	},
 });

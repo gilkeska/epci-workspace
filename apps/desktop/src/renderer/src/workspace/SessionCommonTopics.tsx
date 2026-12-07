@@ -10,7 +10,7 @@ export function SessionCommonTopics({ onSelectTopic }: { onSelectTopic: (prompt:
 		>
 			<header className="epci-session-common-topics__header">
 				<h2 className="epci-session-common-topics__heading" id="epci-session-common-topics-heading">
-					Common topics
+					Start here
 				</h2>
 			</header>
 			<ItemCardGrid className="epci-session-common-topics__grid">

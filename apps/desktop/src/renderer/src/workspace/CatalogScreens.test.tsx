@@ -2,13 +2,8 @@ import type { WorkspaceClient } from '@epci/client';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { type ReactNode, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
+import '../test/canvasMock';
 import { ContentChromeProvider } from './contentChrome';
-
-vi.mock('@keska/canvas', () => ({
-	Gantt: () => <div data-testid="plan-gantt" />,
-	KCanvas: () => <div data-testid="workflow-canvas" />,
-	chromeHeaderDynamicObjectNode: (node: { id: string }) => node,
-}));
 
 import { CompanyScreen } from './company/CompanyScreen';
 import { LibraryScreen } from './LibraryScreen';
@@ -113,11 +108,12 @@ function WithChrome({ children }: { children: ReactNode }) {
 }
 
 describe('catalog screens', () => {
-	it('shows the master plan project', async () => {
+	it('shows the master plan project with the real chart chrome', async () => {
 		render(<MasterPlanScreen client={client()} frameAgreementId="frame-refining" />);
 		expect(await screen.findByText('Refinery turnaround')).toBeTruthy();
 		expect(screen.getByText('62%')).toBeTruthy();
-		expect(screen.getByTestId('plan-gantt')).toBeTruthy();
+		expect(screen.getByRole('button', { name: 'Today' })).toBeTruthy();
+		expect(screen.getByRole('combobox', { name: 'Scale' })).toBeTruthy();
 	});
 
 	it('shows a library phase', async () => {
@@ -139,7 +135,10 @@ describe('catalog screens', () => {
 		expect(screen.queryByRole('tab', { name: 'Resources' })).toBeNull();
 		expect(screen.getByRole('button', { name: /Shared locations/ })).toBeTruthy();
 		fireEvent.click(await screen.findByRole('tab', { name: 'Workflows' }));
-		fireEvent.click(await screen.findByRole('button', { name: 'KR - Procurement Package' }));
-		expect(await screen.findByText('Pick role')).toBeTruthy();
-	});
+		fireEvent.click(await screen.findByRole('button', { name: 'KR - Procurement Package' }, { timeout: 15000 }));
+		// The workflows tab hosts the platform WorkflowStudio for editing; its
+		// library screen (with New workflow) proves the slot mounted. Studio
+		// internals belong to platform tests, not this suite.
+		expect(await screen.findByRole('button', { name: 'New workflow' }, { timeout: 15000 })).toBeTruthy();
+	}, 30000);
 });

@@ -1,4 +1,5 @@
 import { defineConfig } from 'vitest/config';
+import { rendererTestResolve } from './build/vite/renderer-dev';
 
 export default defineConfig({
 	esbuild: {
@@ -17,11 +18,17 @@ export default defineConfig({
 				esbuild: {
 					jsx: 'automatic',
 				},
+				resolve: rendererTestResolve,
 				test: {
 					name: 'renderer',
 					environment: 'happy-dom',
 					include: ['src/renderer/**/*.test.ts', 'src/renderer/**/*.test.tsx'],
 					setupFiles: ['src/renderer/src/test/setup.ts'],
+					server: {
+						deps: {
+							inline: [/keska\+canvas/, /@keska\/canvas/, /klibtemplates/, /klibdata/, /klibrecords/],
+						},
+					},
 				},
 			},
 		],

@@ -132,12 +132,10 @@ body,
 	width: var(--epci-session-landing-stack-width);
 }
 
-.epci-session-chat.klib-chat-pane[data-empty] .klib-chat-input-shell--radius-lg {
+/* Empty session landing — taller hero composer; libui handles row/action alignment. */
+.epci-session-chat.klib-chat-pane[data-empty] .klib-chat-input-shell--radius-lg:has(.klib-chat-input__textarea--comfortable) {
 	--klib-chat-input-control-size: var(--epci-session-empty-textarea-min-height);
-	--klib-chat-input-row-padding-block: var(--space-2);
-	--klib-chat-input-row-padding-inline: var(--space-3);
 	min-height: var(--epci-session-empty-composer-min-height);
-	align-items: flex-start;
 }
 
 .epci-session-chat.klib-chat-pane[data-empty] .klib-chat-input-shell--radius-lg .klib-chat-input__textarea--comfortable {
@@ -146,10 +144,6 @@ body,
 	font-size: var(--type-body-size);
 	line-height: var(--text-body--line-height, 1.5);
 	padding-block: var(--space-2);
-}
-
-.epci-session-chat.klib-chat-pane[data-empty] .klib-chat-input-shell--radius-lg .klib-chat-input-actions {
-	align-self: flex-end;
 }
 
 .epci-session-common-topics {
@@ -298,20 +292,216 @@ body,
 	text-overflow: ellipsis;
 }
 
-/* Document tabs live in the companion top bar, not a second strip inside Workbench. */
-.epci-workbench-hide-tab-strip .klib-overflowing-tabs-line-strip,
-.epci-workbench-hide-tab-strip .klib-overflowing-tabs-strip-divider {
+/* Workbench's own tab strip is hidden; the companion top bar is the only row.
+   display:none needs !important because the strip also carries Tailwind `flex`. */
+
+/* Session chat column is narrow. The default top bar is three equal columns,
+   so the breadcrumb and "Open …" chip overflow and paint on top of each other. */
+.epci-session-top-bar {
+	display: flex;
+	align-items: center;
+	overflow: hidden;
+	column-gap: var(--space-2);
+}
+
+.epci-session-top-bar .keska-top-bar__leading,
+.epci-session-top-bar .keska-top-bar__start {
+	display: flex;
+	flex: 1 1 auto;
+	grid-column: auto;
+	min-width: 0;
+	overflow: hidden;
+}
+
+.epci-session-top-bar .keska-top-bar__center {
 	display: none;
 }
 
-.epci-companion-top-bar .keska-top-bar-start {
+.epci-session-top-bar .keska-top-bar__end {
+	display: flex;
+	flex: 0 1 auto;
+	grid-column: auto;
+	justify-content: flex-end;
+	min-width: 0;
+	max-width: 46%;
+	overflow: hidden;
+}
+
+.epci-session-top-bar .keska-top-bar-breadcrumb-list {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.epci-session-top-bar .keska-top-bar-breadcrumb-list > li {
+	min-width: 0;
+}
+
+.epci-session-top-bar .keska-top-bar-breadcrumb-list > li:last-child {
+	overflow: hidden;
+}
+
+
+/* Companion tabs need the full top bar; collapse control stays on the end. */
+.epci-document-companion .epci-companion-top-bar {
+	display: flex;
+	align-items: center;
+	height: var(--keska-topbar-block-size);
+	min-height: var(--keska-topbar-block-size);
+	overflow: hidden;
+	column-gap: var(--space-2);
+}
+
+.epci-document-companion .epci-companion-top-bar .keska-top-bar__leading {
+	display: flex;
+	flex: 1 1 auto;
+	grid-column: auto;
+	min-width: 0;
+	overflow: hidden;
+}
+
+.epci-document-companion .epci-companion-top-bar .keska-top-bar__start {
+	display: flex;
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+}
+
+.epci-document-companion .epci-companion-top-bar .keska-top-bar__center {
+	display: none;
+}
+
+.epci-document-companion .epci-companion-top-bar .keska-top-bar__end {
+	display: flex;
+	flex: 0 0 auto;
+	grid-column: auto;
+	min-width: max-content;
+}
+
+.epci-companion-tab-row {
+	display: flex;
+	align-items: center;
+	gap: var(--space-1);
 	min-width: 0;
 	flex: 1 1 auto;
+	height: 100%;
 }
+
+.epci-companion-tabs {
+	display: flex;
+	align-items: center;
+	gap: var(--space-1);
+	min-width: 0;
+	flex: 1 1 auto;
+	height: 28px;
+	overflow-x: auto;
+}
+
+.epci-companion-tab {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	flex: 0 0 auto;
+	max-width: 13rem;
+	height: 28px;
+	padding: 0 4px 0 8px;
+	border-radius: var(--radius-sm, 6px);
+	color: var(--text-secondary);
+}
+
+.epci-companion-tab.is-on {
+	background: hsl(var(--muted));
+	color: hsl(var(--foreground));
+	font-weight: 600;
+}
+
+.epci-companion-tab__label {
+	min-width: 0;
+	flex: 1 1 auto;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	background: transparent;
+	text-align: left;
+	font-size: var(--text-ui-control, 0.8125rem);
+	line-height: 1;
+	color: inherit;
+}
+
+.epci-companion-tab__close {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 18px;
+	height: 18px;
+	flex: none;
+	border-radius: 999px;
+	color: var(--text-muted);
+}
+
+.epci-companion-tab__close:hover {
+	background: hsl(var(--background));
+	color: hsl(var(--foreground));
+}
+
+.epci-companion-tab__add {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 22px;
+	height: 28px;
+	flex: none;
+	margin-inline-start: 2px;
+	border-radius: var(--radius-sm, 6px);
+	color: var(--text-muted);
+	background: transparent;
+}
+
+.epci-companion-tab__add:hover {
+	background: hsl(var(--muted));
+	color: hsl(var(--foreground));
+}
+
+.epci-workbench-hide-tab-strip .klib-overflowing-tabs-line-strip,
+.epci-workbench-hide-tab-strip .klib-overflowing-tabs-strip-divider {
+	display: none !important;
+}
+
+/* Artifacts: compact ghost control in the top bar end cluster (not full-row height). */
+.epci-session-top-bar .epci-session-artifacts__trigger {
+	min-height: 0;
+	font-weight: var(--font-weight-prose);
+}
+
+.epci-session-artifacts__count {
+	background: none;
+	border: none;
+	border-radius: 0;
+	min-width: 0;
+	padding: 0;
+	font: inherit;
+	color: inherit;
+}
+
 
 .epci-project-section-chrome,
 .epci-workspace-nav .keska-rail-nav__section-header:not(button) {
 	cursor: default;
+}
+
+/* Collapsed nav groups must take no space. The chevron only flips state;
+   without this the sessions stay visible and the toggle looks dead. */
+.epci-disclose {
+	display: grid;
+	grid-template-rows: 0fr;
+}
+
+.epci-disclose--open {
+	grid-template-rows: 1fr;
+}
+
+.epci-disclose__clip {
+	overflow: hidden;
+	min-height: 0;
 }
 
 /* Hover actions sit on the row instead of pushing it narrower. */
@@ -442,4 +632,1208 @@ body,
 .epci-deadline-calendar button[aria-label='Hide sidebar'],
 .epci-deadline-calendar button[aria-label='Show sidebar'] {
 	display: none;
+}
+
+/* Streaming caret for agent-written suggestions (EPCI canvas). */
+@keyframes epci-caret-blink {
+	0%,
+	100% {
+		opacity: 1;
+	}
+	50% {
+		opacity: 0;
+	}
+}
+.epci-stream-caret {
+	display: inline-block;
+	width: 2px;
+	height: 1em;
+	margin-left: 1px;
+	vertical-align: -0.15em;
+	background: currentColor;
+	animation: epci-caret-blink 1s step-end infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+	.epci-stream-caret {
+		animation: none;
+	}
+}
+
+/* ---- EPCI document canvas (editor spike / spec 6.1, 14.B) ---- */
+
+.epci-doc-canvas {
+	background: hsl(var(--background));
+	color: hsl(var(--foreground));
+}
+
+.epci-status-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	border: 1px solid var(--border-subtle);
+	background: hsl(var(--background));
+	border-radius: 999px;
+	padding: 2px 10px 2px 8px;
+	font-size: 12.5px;
+	line-height: 1.4;
+	color: hsl(var(--foreground));
+	cursor: pointer;
+}
+
+.epci-status-chip:hover {
+	background: hsl(var(--muted));
+}
+
+.epci-status-dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: hsl(var(--primary));
+}
+
+.epci-status-dot--in_review,
+.epci-status-dot--in_check {
+	background: var(--status-warning, #9a5210);
+}
+
+.epci-status-dot--approved,
+.epci-status-dot--issued {
+	background: var(--status-success, #1d6b45);
+}
+
+.epci-presence {
+	display: flex;
+	align-items: center;
+}
+
+.epci-presence > * + * {
+	margin-left: -6px;
+}
+
+.epci-canvas-header [aria-label='Demo user'] {
+	max-width: 9rem;
+}
+
+.epci-document-companion .epci-canvas-header {
+	position: sticky;
+	top: 0;
+	z-index: 5;
+	flex-wrap: nowrap;
+	height: var(--keska-topbar-block-size);
+	min-height: var(--keska-topbar-block-size);
+	overflow: hidden;
+}
+
+.epci-doc-scroll {
+	background: var(--surface-subtle, hsl(var(--background)));
+}
+
+.epci-document-companion .epci-doc-page {
+	position: relative;
+	padding-left: 3rem;
+	font-size: 0.875rem;
+	line-height: 1.5;
+	color: hsl(var(--foreground));
+}
+
+.epci-document-companion .epci-doc-hero {
+	margin-bottom: 1.125rem;
+}
+
+/* Block insert/drag sits in the left margin and only appears on the hovered block.
+   In-flow buttons break the first line of the paragraph. */
+.epci-gutter {
+	display: block;
+	height: 0;
+	overflow: visible;
+	position: relative;
+	user-select: none;
+}
+
+/* A strip in the left margin stays under the pointer, so moving from the
+   line onto + or the handle does not hide them before the click lands. */
+.epci-gutter::before {
+	content: '';
+	position: absolute;
+	left: -52px;
+	top: 0;
+	width: 52px;
+	height: 28px;
+}
+
+.epci-gutter-add,
+.epci-gutter-handle {
+	position: absolute;
+	top: 1px;
+	width: 22px;
+	height: 24px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 4px;
+	background: transparent;
+	color: var(--text-muted);
+	font-size: 13px;
+	line-height: 1;
+	display: grid;
+	place-items: center;
+	opacity: 0;
+	pointer-events: auto;
+}
+
+.epci-gutter-add {
+	left: -48px;
+}
+
+.epci-gutter-handle {
+	left: -24px;
+	cursor: grab;
+}
+
+.epci-gutter:has(+ *:hover) .epci-gutter-add,
+.epci-gutter:has(+ *:hover) .epci-gutter-handle,
+.epci-gutter:hover .epci-gutter-add,
+.epci-gutter:hover .epci-gutter-handle {
+	opacity: 1;
+	pointer-events: auto;
+}
+
+.epci-gutter-add:hover,
+.epci-gutter-handle:hover {
+	background: hsl(var(--muted));
+	color: hsl(var(--foreground));
+}
+
+.epci-document-companion .epci-doc-title,
+.epci-doc-title__text {
+	display: block;
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 100%;
+	height: auto;
+	min-height: 0;
+	margin: 2px 0 4px;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	font: inherit;
+	font-size: 1.5rem;
+	font-weight: 650;
+	letter-spacing: -0.01em;
+	line-height: 1.25;
+	color: hsl(var(--foreground));
+	text-align: left;
+	white-space: normal;
+	overflow: visible;
+	overflow-wrap: anywhere;
+	text-overflow: clip;
+	cursor: text;
+}
+
+.epci-doc-title__text:focus {
+	outline: none;
+}
+
+.epci-doc-sub {
+	font-size: 0.8125rem;
+}
+
+.epci-frontmatter-meta {
+	display: none;
+}
+
+.epci-document-companion .ProseMirror {
+	outline: none;
+	min-height: 12rem;
+	font-size: 0.875rem;
+	line-height: 1.5;
+	color: hsl(var(--foreground));
+}
+
+.epci-document-companion .epci-section {
+	margin-top: 1.625rem;
+}
+
+.epci-document-companion .ProseMirror h1,
+.epci-document-companion .ProseMirror h2 {
+	font-size: 1rem;
+	font-weight: 650;
+	line-height: 1.3;
+	margin: 26px 0 6px;
+	letter-spacing: -0.01em;
+	color: hsl(var(--foreground));
+}
+
+.epci-document-companion .ProseMirror .epci-section:first-of-type h1 {
+	margin-top: 0.2rem;
+}
+
+.epci-required-empty {
+	box-sizing: border-box;
+	cursor: text;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	width: 100%;
+	max-width: 100%;
+	margin: 0.35rem 0 0;
+	padding: 0.75rem 0.875rem;
+	border: 1px dashed var(--border-subtle);
+	border-radius: var(--radius-md, 10px);
+	background: hsl(var(--card));
+	color: var(--text-muted);
+	font-size: 0.875rem;
+	line-height: 1.4;
+}
+
+.epci-required-empty p {
+	margin: 0;
+}
+
+.epci-required-empty__action {
+	cursor: pointer;
+	border: 1px solid var(--border-subtle);
+	background: hsl(var(--background));
+	color: hsl(var(--foreground));
+	border-radius: var(--radius-sm, 6px);
+	padding: 0.25rem 0.6rem;
+	font-size: 0.8125rem;
+	cursor: pointer;
+}
+
+.epci-required-empty__action:hover {
+	background: hsl(var(--muted));
+}
+
+.epci-card-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	margin-bottom: 0.25rem;
+	font-size: 0.75rem;
+	color: var(--text-muted);
+}
+
+.epci-card-head__lead {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+}
+
+.epci-card-toggle {
+	margin: 0;
+	padding: 0 0.25rem;
+	border: 0;
+	border-radius: 4px;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+
+.epci-card-toggle:hover {
+	background: hsl(var(--muted));
+}
+
+.epci-card-owner {
+	cursor: default;
+}
+
+.epci-card-body {
+	min-width: 0;
+	min-height: 1.4em;
+	white-space: normal;
+	overflow-wrap: anywhere;
+	cursor: text;
+}
+
+.epci-card-body:empty::before {
+	content: 'Write here';
+	color: var(--text-muted);
+	pointer-events: none;
+}
+
+.epci-document-companion .tableWrapper,
+.epci-document-companion .epci-table-wrap {
+	display: block;
+	max-width: 100%;
+	overflow-x: auto;
+	margin: 0.4rem 0;
+	border: 1px solid var(--border-subtle);
+	border-radius: var(--radius-md, 10px);
+}
+
+.epci-document-companion .tableWrapper table,
+.epci-document-companion .ProseMirror table {
+	width: 100%;
+	min-width: 100%;
+	margin: 0;
+	border-collapse: collapse;
+	table-layout: auto;
+	overflow: visible;
+	font-size: 0.8125rem;
+}
+
+.epci-document-companion td p,
+.epci-document-companion th p {
+	margin: 0;
+}
+
+.epci-person-token {
+	display: inline-grid;
+	font-size: inherit;
+	line-height: inherit;
+	color: transparent;
+	cursor: default;
+}
+
+.epci-person-token::after {
+	content: attr(data-name);
+	grid-area: 1 / 1;
+	color: hsl(var(--foreground));
+	font: inherit;
+}
+
+.epci-ref-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.15rem;
+	font-weight: 600;
+	font-size: inherit;
+	line-height: inherit;
+	border-radius: 6px;
+	padding: 0 0.4375rem;
+	background: color-mix(in srgb, hsl(var(--primary)) 12%, hsl(var(--background)));
+	color: hsl(var(--primary));
+}
+
+.epci-open-question,
+.epci-decision {
+	box-sizing: border-box;
+	display: block;
+	width: 100%;
+	max-width: 100%;
+	min-width: 0;
+	margin: 0.375rem 0;
+	padding: 0.625rem 0.75rem;
+	border: 1px solid var(--border-subtle);
+	border-radius: var(--radius-md, 10px);
+	background: hsl(var(--card));
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
+.epci-open-question {
+	border-left-width: 3px;
+	border-left-color: hsl(var(--primary));
+}
+
+.epci-decision {
+	border-left-width: 3px;
+	border-left-color: var(--status-warning, #9a5210);
+}
+
+.epci-decision[data-state='decided'] {
+	border-left-color: var(--status-success, #1d6b45);
+}
+
+.epci-document-companion .tableWrapper th {
+	font-weight: 600;
+	font-size: 0.75rem;
+	color: var(--text-muted);
+	background: hsl(var(--muted));
+	border-bottom: 1px solid var(--border-subtle);
+	padding: 0.5rem 0.625rem;
+	white-space: nowrap;
+	vertical-align: middle;
+	line-height: 1.4;
+	position: sticky;
+	top: 0;
+	z-index: 1;
+}
+
+.epci-document-companion .tableWrapper td {
+	padding: 0.4375rem 0.625rem;
+	border-bottom: 1px solid var(--border-subtle);
+	white-space: normal;
+	overflow-wrap: anywhere;
+	height: auto;
+	vertical-align: middle;
+	line-height: 1.4;
+}
+
+.epci-document-companion .tableWrapper tbody tr:last-child td {
+	border-bottom: 0;
+}
+
+.epci-document-companion .ProseMirror p {
+	position: relative;
+	margin: 0 0 0.5rem;
+}
+
+.epci-blk-row {
+	position: relative;
+}
+
+.epci-blk-row .epci-add-block,
+.epci-blk-del {
+	position: absolute;
+	top: 0;
+	border: 0;
+	background: transparent;
+	color: var(--text-muted);
+	cursor: pointer;
+	opacity: 0;
+}
+
+.epci-blk-row:hover .epci-add-block,
+.epci-blk-row:hover .epci-blk-del,
+.epci-blk-row:focus-within .epci-add-block,
+.epci-blk-row:focus-within .epci-blk-del {
+	opacity: 1;
+}
+
+.epci-blk-row .epci-add-block {
+	left: -1.6rem;
+}
+
+.epci-blk-del {
+	right: 0;
+}
+
+.epci-addline {
+	min-height: 1.6em;
+	margin: 0.35rem 0 0.75rem;
+	outline: none;
+	color: hsl(var(--foreground));
+}
+
+.epci-addline:empty::before {
+	content: attr(data-placeholder);
+	color: var(--text-muted);
+	opacity: 0;
+}
+
+.epci-section:hover .epci-addline:empty::before,
+.epci-addline:focus:empty::before {
+	opacity: 1;
+}
+
+.epci-slash-pop {
+	position: fixed;
+	z-index: 400;
+	width: 16rem;
+	padding: 0.35rem;
+}
+
+.epci-slash-pop__label {
+	padding: 0.3rem 0.45rem 0.15rem;
+	font-size: 0.72rem;
+	color: var(--text-muted);
+}
+
+.epci-slash-pop p {
+	margin: 0;
+	padding: 0.35rem 0.45rem 0.5rem;
+	color: var(--text-muted);
+	font-size: 0.8125rem;
+}
+
+.epci-slash-pop button {
+	display: flex;
+	width: 100%;
+	align-items: center;
+	gap: 0.6rem;
+	border: 0;
+	background: transparent;
+	border-radius: 6px;
+	padding: 0.4rem 0.45rem;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+	color: hsl(var(--foreground));
+}
+
+.epci-slash-pop button span {
+	display: flex;
+	flex-direction: column;
+}
+
+.epci-slash-pop button span span {
+	color: var(--text-muted);
+	font-size: 0.75rem;
+}
+
+.epci-slash-pop button.is-active,
+.epci-slash-pop button:hover {
+	background: var(--surface-2, hsl(var(--muted)));
+}
+
+.epci-selbar {
+	position: fixed;
+	z-index: 400;
+	display: flex;
+	padding: 0.2rem;
+}
+
+.epci-selbar button {
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+	padding: 0.2rem 0.45rem;
+}
+
+.epci-required-empty__actions {
+	display: inline-flex;
+	gap: 0.35rem;
+	margin-top: 0.35rem;
+}
+
+.epci-source-pop {
+	position: fixed;
+	z-index: 400;
+	width: min(16rem, calc(100vw - 16px));
+	display: flex;
+	flex-direction: column;
+	gap: 0.35rem;
+	font-size: 0.8125rem;
+}
+
+.epci-source-pop p {
+	margin: 0;
+	color: var(--text-muted);
+}
+
+.epci-source-pop button {
+	align-self: flex-end;
+	border: 0;
+	background: transparent;
+	color: hsl(var(--foreground));
+	cursor: pointer;
+	font: inherit;
+}
+
+.epci-suggestion-pill {
+	position: fixed;
+	z-index: 70;
+	display: inline-flex;
+	gap: 0.15rem;
+	white-space: nowrap;
+	background: hsl(var(--foreground));
+	color: hsl(var(--background));
+	border-radius: 8px;
+	padding: 2px;
+	box-shadow: 0 4px 16px hsl(var(--foreground) / 0.25);
+}
+
+.epci-suggestion-pill button {
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	font-size: 0.75rem;
+	padding: 3px 8px;
+	border-radius: 6px;
+	cursor: pointer;
+}
+
+.epci-suggestion-pill button:hover {
+	background: hsl(var(--background) / 0.16);
+}
+
+/* Anything that floats over the document is its own layer. Tailwind
+   bg-surface does not paint here, so the table shows through. */
+.epci-overlay {
+	background: hsl(var(--background));
+	color: hsl(var(--foreground));
+	border: 1px solid var(--border-subtle);
+	border-radius: 10px;
+	box-shadow: 0 16px 40px hsl(var(--foreground) / 0.2);
+	padding: 0.75rem;
+}
+
+.epci-overlay textarea,
+.epci-overlay input {
+	background: hsl(var(--background));
+	color: hsl(var(--foreground));
+}
+
+.epci-thread-pop {
+	position: fixed;
+	z-index: 400;
+	width: min(20rem, calc(100vw - 24px));
+	max-height: min(16rem, calc(100vh - 16px));
+	overflow: auto;
+}
+
+.epci-thread-card {
+	display: flex;
+	flex-direction: column;
+	gap: 0.55rem;
+	font-size: 0.8125rem;
+	line-height: 1.4;
+}
+
+.epci-thread-top,
+.epci-thread-actions {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+	color: var(--text-muted);
+}
+
+.epci-thread-actions {
+	justify-content: flex-end;
+}
+
+.epci-thread-close,
+.epci-thread-actions button {
+	border: 0;
+	background: transparent;
+	color: var(--text-muted);
+	font: inherit;
+	cursor: pointer;
+	padding: 2px 6px;
+	border-radius: 6px;
+}
+
+.epci-thread-actions button {
+	border: 1px solid var(--border-subtle);
+	background: hsl(var(--background));
+	color: hsl(var(--foreground));
+}
+
+.epci-thread-primary {
+	background: hsl(var(--primary)) !important;
+	border-color: hsl(var(--primary)) !important;
+	color: hsl(var(--background)) !important;
+}
+
+.epci-thread-primary:disabled {
+	opacity: 0.45;
+}
+
+.epci-thread-list {
+	display: flex;
+	flex-direction: column;
+	gap: 0.55rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.epci-thread-msg {
+	display: flex;
+	gap: 0.5rem;
+}
+
+.epci-thread-msg b {
+	display: block;
+	font-size: 0.8125rem;
+}
+
+.epci-thread-msg p {
+	margin: 0;
+}
+
+.epci-thread-av {
+	width: 1.5rem;
+	height: 1.5rem;
+	border-radius: 999px;
+	display: grid;
+	place-items: center;
+	flex: none;
+	background: hsl(var(--muted));
+	color: hsl(var(--foreground));
+	font-size: 0.625rem;
+	font-weight: 650;
+}
+
+.epci-thread-input {
+	width: 100%;
+	box-sizing: border-box;
+	resize: none;
+	border: 1px solid var(--border-subtle);
+	border-radius: 8px;
+	padding: 0.4rem 0.55rem;
+	font: inherit;
+	background: hsl(var(--background));
+	color: hsl(var(--foreground));
+}
+
+.epci-thread-resolved {
+	text-decoration: underline dotted;
+	opacity: 0.6;
+}
+
+.epci-thread-error {
+	margin: 0;
+	color: var(--risk-critical, #b23a48);
+}
+
+.epci-document-companion .tableWrapper td:focus-within,
+.epci-document-companion .epci-table-wrap td:focus-within {
+	background: color-mix(in srgb, hsl(var(--primary)) 14%, hsl(var(--background)));
+	box-shadow: inset 0 0 0 2px hsl(var(--primary));
+	outline: none;
+}
+
+.epci-document-companion .ProseMirror p.is-empty::before {
+	content: attr(data-placeholder);
+	float: left;
+	height: 0;
+	pointer-events: none;
+	color: color-mix(in srgb, var(--text-muted) 72%, transparent);
+}
+
+/* A fact or reference is a chip in the sentence, so a paragraph that is only
+   that chip sits on the same line as its neighbours. */
+.epci-document-companion .ProseMirror p:has(> .epci-fact),
+.epci-document-companion .ProseMirror p:has(> .epci-ref-chip) {
+	display: inline;
+	margin: 0 0.4rem 0.5rem 0;
+}
+
+.epci-ask-quote {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	margin: 0 1rem 0.5rem;
+	padding: 0.4rem 0.7rem;
+	border-radius: var(--radius-md, 10px);
+	background: hsl(var(--muted));
+	color: hsl(var(--foreground));
+	font-size: 0.8125rem;
+}
+
+.epci-ask-quote button {
+	border: 0;
+	background: transparent;
+	color: var(--text-muted);
+	cursor: pointer;
+}
+
+.epci-fact {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.15rem;
+	position: relative;
+	font-weight: 600;
+	font-size: inherit;
+	line-height: inherit;
+	border-radius: 6px;
+	padding: 0 0.4375rem;
+	background: color-mix(in srgb, hsl(var(--primary)) 12%, hsl(var(--background)));
+	color: hsl(var(--primary));
+	cursor: pointer;
+}
+
+.epci-fact[data-source]:hover::after {
+	content: attr(data-source);
+	position: absolute;
+	left: 0;
+	top: calc(100% + 4px);
+	z-index: 30;
+	max-width: 16rem;
+	white-space: normal;
+	padding: 4px 8px;
+	border-radius: 6px;
+	background: hsl(var(--foreground));
+	color: hsl(var(--background));
+	font-size: 0.75rem;
+	font-weight: 500;
+	line-height: 1.3;
+	pointer-events: none;
+}
+
+.epci-table-wrap {
+	margin: 0.4rem 0;
+	border: 1px solid var(--border-subtle);
+	border-radius: var(--radius-md, 10px);
+	overflow: auto;
+}
+
+.epci-tiptap-surface table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 0.8125rem;
+}
+
+.epci-tiptap-surface th {
+	font-weight: 600;
+	text-align: left;
+	padding: 0.5rem 0.65rem;
+	background: hsl(var(--muted));
+	color: var(--text-muted);
+	font-size: 0.75rem;
+	border-bottom: 1px solid var(--border-subtle);
+}
+
+.epci-tiptap-surface td {
+	padding: 0.45rem 0.65rem;
+	border-bottom: 1px solid var(--border-subtle);
+	vertical-align: middle;
+}
+
+.epci-tiptap-surface tr:last-child td {
+	border-bottom: 0;
+}
+
+.epci-document-companion [data-epci-suggestion-insert] {
+	background: light-dark(#e3f4ea, #16291f);
+	color: light-dark(#1d6b45, #74d2a3);
+	text-decoration: underline;
+	text-decoration-color: currentcolor;
+	text-underline-offset: 2px;
+	border-radius: 3px;
+	cursor: pointer;
+}
+
+.epci-document-companion [data-epci-suggestion-delete] {
+	background: light-dark(#fbe9eb, #32181c);
+	color: light-dark(#b23a48, #f08a96);
+	text-decoration: line-through;
+	border-radius: 3px;
+	cursor: pointer;
+}
+
+.epci-document-companion [data-epci-comment] {
+	background: light-dark(#fff1b8, #4a4018);
+	border-bottom: 2px solid light-dark(#e6c200, #8a7500);
+	border-radius: 3px;
+	cursor: pointer;
+}
+
+/* Editor menus are widgets inside the document. They must be opaque and
+   above the text, or the paragraph paints through the items. */
+.epci-slash-menu,
+[data-epci-slash-menu] {
+	position: fixed;
+	z-index: 80;
+	display: flex;
+	flex-direction: column;
+	min-width: 16rem;
+	padding: 4px;
+	border: 1px solid var(--border-subtle);
+	border-radius: var(--radius-md, 10px);
+	background: hsl(var(--background));
+	color: hsl(var(--foreground));
+	box-shadow: 0 8px 24px color-mix(in srgb, hsl(var(--foreground)) 18%, transparent);
+}
+
+/* Portaled to document.body. One row, opaque, above every pane. */
+.epci-bubble-toolbar,
+[data-epci-bubble-toolbar] {
+	position: fixed;
+	z-index: 400;
+	display: flex;
+	flex-flow: row nowrap;
+	align-items: center;
+	gap: 2px;
+	width: max-content;
+	max-width: calc(100vw - 16px);
+	padding: 4px;
+	border: 1px solid var(--border-subtle);
+	border-radius: var(--radius-md, 10px);
+	background: hsl(var(--background));
+	color: hsl(var(--foreground));
+	box-shadow: 0 8px 24px color-mix(in srgb, hsl(var(--foreground)) 18%, transparent);
+	white-space: nowrap;
+}
+
+.epci-bubble-toolbar button {
+	flex: none;
+	white-space: nowrap;
+	border: 0;
+	background: transparent;
+	color: hsl(var(--foreground));
+}
+
+.epci-turn-menu {
+	position: absolute;
+	left: 0;
+	top: calc(100% + 4px);
+	z-index: 1;
+	display: flex;
+	min-width: 9rem;
+	flex-direction: column;
+	padding: 4px;
+	border: 1px solid var(--border-subtle);
+	border-radius: var(--radius-md, 10px);
+	background: hsl(var(--background));
+	box-shadow: 0 8px 24px color-mix(in srgb, hsl(var(--foreground)) 18%, transparent);
+}
+
+.epci-slash-item {
+	display: flex;
+	width: 100%;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	border: 0;
+	border-radius: 6px;
+	background: transparent;
+	padding: 6px 8px;
+	text-align: left;
+	font-size: 0.875rem;
+	color: hsl(var(--foreground));
+	cursor: pointer;
+}
+
+.epci-slash-item[aria-selected='true'],
+.epci-slash-item:hover {
+	background: hsl(var(--muted));
+}
+
+.epci-slash-item span:last-child {
+	color: var(--text-muted);
+	font-size: 0.75rem;
+}
+
+.epci-table-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.375rem;
+	margin: 0 0 0.5rem;
+	padding: 0.35rem 0.5rem;
+	border: 1px solid var(--border-subtle);
+	border-radius: var(--radius-md, 10px);
+	background: hsl(var(--muted));
+	font-size: 0.75rem;
+}
+
+.epci-table-toolbar__label {
+	font-weight: 600;
+	color: var(--text-muted);
+	margin-right: 0.25rem;
+}
+
+.epci-table-toolbar button {
+	border: 1px solid var(--border-subtle);
+	background: hsl(var(--background));
+	color: hsl(var(--foreground));
+	border-radius: var(--radius-sm, 6px);
+	padding: 2px 8px;
+	font-size: 0.75rem;
+	cursor: pointer;
+}
+
+.epci-table-toolbar button:disabled {
+	opacity: 0.45;
+	cursor: not-allowed;
+}
+
+.epci-slash-empty {
+	padding: 0.35rem 0.5rem;
+	font-size: 0.75rem;
+	color: var(--text-muted);
+}
+
+.epci-slash-hint {
+	color: var(--text-muted);
+	font-size: 0.75rem;
+}
+
+.epci-suggestion-bar {
+	position: sticky;
+	top: 8px;
+	z-index: 5;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0 0 16px;
+	padding: 5px 6px 5px 10px;
+	background: hsl(var(--background));
+	border: 1px solid color-mix(in srgb, hsl(var(--primary)) 22%, var(--border-subtle));
+	border-radius: 10px;
+	box-shadow: 0 4px 14px color-mix(in srgb, hsl(var(--foreground)) 8%, transparent);
+	font-size: 13px;
+	line-height: 1.2;
+	color: hsl(var(--foreground));
+	white-space: nowrap;
+}
+
+.epci-suggestion-bar__mark {
+	display: grid;
+	place-items: center;
+	width: 22px;
+	height: 22px;
+	flex: none;
+	border-radius: 999px;
+	background: color-mix(in srgb, hsl(var(--primary)) 14%, transparent);
+	color: hsl(var(--primary));
+}
+
+.epci-suggestion-bar strong {
+	min-width: 0;
+	flex: 1 1 auto;
+	font-weight: 600;
+}
+
+.epci-suggestion-bar__split {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+}
+
+.epci-suggestion-bar__split > button:first-child {
+	border-top-right-radius: 0;
+	border-bottom-right-radius: 0;
+}
+
+.epci-suggestion-bar__split > button:last-child,
+.epci-suggestion-bar__split button[aria-label='More suggestion actions'] {
+	border-top-left-radius: 0;
+	border-bottom-left-radius: 0;
+	margin-left: -1px;
+	padding-inline: 5px;
+}
+
+.epci-document-companion .tableWrapper tbody tr:hover td {
+	background: color-mix(in srgb, hsl(var(--muted)) 55%, transparent);
+}
+
+.epci-section-heading {
+	font-size: 1rem;
+	font-weight: 650;
+	line-height: 1.3;
+	margin: 26px 0 6px;
+	letter-spacing: -0.01em;
+}
+
+.epci-prose .ProseMirror,
+.epci-prose-field .ProseMirror {
+	min-height: 1.5em;
+	outline: none;
+}
+
+.epci-prose--pending {
+	white-space: pre-wrap;
+	min-height: 1.5em;
+	line-height: 1.5;
+}
+
+.epci-sg--ins {
+	cursor: pointer;
+}
+
+.epci-sg--del {
+	cursor: pointer;
+}
+
+.epci-stalebar {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 6px 0;
+	padding: 6px 10px;
+	border: 1px solid color-mix(in srgb, var(--status-warning, #9a5210) 40%, transparent);
+	background: color-mix(in srgb, var(--status-warning, #9a5210) 12%, hsl(var(--background)));
+	border-radius: var(--radius-md, 10px);
+	font-size: 0.8125rem;
+}
+
+.epci-ghost-block {
+	opacity: 0.92;
+	border-left: 2px dashed color-mix(in srgb, hsl(var(--primary)) 50%, transparent);
+	padding-left: 0.5rem;
+	margin: 0.35rem 0;
+}
+
+.epci-cellsg {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.35rem;
+	margin: 0.25rem 0;
+}
+
+.epci-sgrow td {
+	padding: 0 12px 8px !important;
+	border-top: 0 !important;
+	background: hsl(var(--muted));
+}
+
+.epci-comment-orphan {
+	margin-top: 0.35rem;
+	padding: 0.35rem 0.5rem;
+	font-size: 0.8125rem;
+	color: var(--text-muted);
+	cursor: pointer;
+}
+
+.epci-comment-orphan__link {
+	text-decoration: underline;
+}
+
+.epci-cm {
+	background: light-dark(#fff1b8, #4a4018);
+	box-shadow: inset 0 -1px 0 light-dark(#e6c200, #8a7500);
+	border-radius: 3px;
+	cursor: pointer;
+}
+
+.epci-comment-badge {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 1rem;
+	height: 1rem;
+	margin-left: 2px;
+	padding: 0 3px;
+	border-radius: 999px;
+	background: hsl(var(--primary));
+	color: hsl(var(--background));
+	font-size: 0.625rem;
+	font-weight: 650;
+	vertical-align: super;
+	cursor: pointer;
+}
+
+.epci-check-row {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.5rem;
+	margin: 0.35rem 0;
+}
+
+.epci-row-del {
+	border: 0;
+	background: transparent;
+	color: var(--text-muted);
+	cursor: pointer;
+}
+
+.epci-cell-need {
+	background: color-mix(in srgb, var(--status-warning, #9a5210) 8%, hsl(var(--background)));
+}
+
+.epci-assign {
+	border: 0;
+	background: transparent;
+	padding: 0 2px;
+	font: inherit;
+	color: hsl(var(--foreground));
+	cursor: pointer;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+.epci-assign.is-empty {
+	color: var(--text-muted);
+	font-weight: 500;
+}
+
+.epci-assign:disabled {
+	cursor: default;
+	text-decoration: none;
 }
